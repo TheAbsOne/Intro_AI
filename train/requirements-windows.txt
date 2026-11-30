@@ -1,4 +1,4 @@
-# Windows + NVIDIA (RTX 4060 8GB) dependencies for the PyTorch port of the MLX training stage.
+# Windows + NVIDIA (RTX 4060 8GB) dependencies for the QLoRA training stage (train_qlora_windows.py).
 #
 # STEP 1 - install PyTorch FIRST, from the CUDA index. `pip install torch` on Windows pulls a CPU-only
 # build from PyPI. Copy the exact command from https://pytorch.org/get-started/locally/

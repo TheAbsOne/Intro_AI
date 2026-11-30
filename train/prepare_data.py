@@ -3,8 +3,14 @@
 
 import argparse
 import json
+import sys
 import unicodedata
 from pathlib import Path
+
+# Windows consoles default to a legacy code page; force UTF-8 so Vietnamese text and the check mark print.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def load_source_records(jsonl_path: Path, json_path: Path):
@@ -35,7 +41,8 @@ def load_source_records(jsonl_path: Path, json_path: Path):
     return jsonl_records if jsonl_records is not None else json_records
 
 
-def prepare_k2_mlx_data(
+
+def prepare_k2_data(
     source_jsonl: str = "train/train.jsonl",
     source_json: str = "train/train.json",
     output_dir: str = "train/data_k2",
@@ -139,7 +146,7 @@ def prepare_k2_mlx_data(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Prepare the single K2 Horizon 3.7B MLX training stage."
+        description="Prepare the single K2 Horizon 3.7B QLoRA training stage."
     )
     parser.add_argument("--source-jsonl", default="train/train.jsonl")
     parser.add_argument("--source-json", default="train/train.json")
@@ -157,7 +164,7 @@ def main():
         help="Number of records reserved for evaluation from the end (default: 150).",
     )
     args = parser.parse_args()
-    prepare_k2_mlx_data(
+    prepare_k2_data(
         source_jsonl=args.source_jsonl,
         source_json=args.source_json,
         output_dir=args.output_dir,

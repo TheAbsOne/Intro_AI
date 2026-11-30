@@ -1,6 +1,7 @@
-# Huấn luyện K2 Horizon 3.7B bằng MLX
+# Huấn luyện K2 Horizon 3.7B bằng PyTorch (Windows / NVIDIA CUDA)
 
-Thư mục này chạy **một stage fine-tuning duy nhất**: QLoRA 4-bit trên Apple Silicon với `mlx-community/K2-Horizon-3.7B-4bit`.
+Thư mục này chạy **một stage fine-tuning duy nhất**: QLoRA 4-bit (NF4) trên GPU NVIDIA (phát triển trên RTX 4060 8GB) với `IFM/K2-Horizon-3.7B`.
+
 
 ## Dữ liệu
 
@@ -16,24 +17,34 @@ Hai file `train.json` và `train.jsonl` được chép nguyên trạng từ `dat
 
 ## Cấu hình
 
-`config_k2_horizon_3_7b_qlora.yaml` dùng 36 layers, LoRA rank 32, scale 20, learning rate `5e-6`, batch size 1, gradient accumulation 1 và tối đa 16.384 token. MLX áp dụng scale trực tiếp lên nhánh LoRA; 20 là giá trị trong ví dụ cấu hình MLX-LM. Rank 32 có một nửa số tham số LoRA so với rank 64 trên cùng kiến trúc. Với các projection attention và MLP hiện cấu hình, adapter có khoảng 67,829,760 tham số.
+`config_k2_horizon_3_7b_qlora_hf.yaml` dùng 36 layers (toàn bộ), LoRA rank 32, scale 20 (tương ứng `lora_alpha` = 640 trong PEFT), learning rate `5e-6`, batch size 1, gradient accumulation 1 và tối đa **4.096 token** (mẫu dài hơn bị loại, không cắt). Để vừa 8GB VRAM: model nạp NF4, bảng embedding đóng băng để ở RAM hệ thống, bật gradient checkpointing và tính cross-entropy theo từng chunk (từ vựng 250.624 token).
 
-`train_k2_horizon_3_7b.sh` tự động chuẩn bị dữ liệu và gọi trực tiếp `mlx_lm.lora` với giao diện hiển thị bảng tiến độ TrainUI nguyên bản của MLX (thanh tiến trình động, màu sắc, loss, tốc độ token/giây). Script tự động phát hiện checkpoint gần nhất trong `checkpoints/k2_horizon_3_7b_qlora/` để tiếp tục train nếu bị ngắt quãng, lưu checkpoint tích lũy và tạo `adapters.safetensors` khi hoàn tất.
+`run_train.ps1` chuẩn bị dữ liệu rồi gọi `train_qlora_windows.py`. Checkpoint (trọng số LoRA + trạng thái optimizer) được lưu trong `checkpoints/k2_horizon_3_7b_qlora_hf/` mỗi 200 bước, giữ 3 bản gần nhất, và lần chạy sau tự tiếp tục từ checkpoint gần nhất. Khi hoàn tất, adapter nằm ở `checkpoints/k2_horizon_3_7b_qlora_hf/final`.
+
 
 ## Chạy
 
-```bash
+Các lệnh chạy trong PowerShell, tại thư mục gốc repo, sau khi đã cài môi trường (xem `README.md` gốc, Bước 1).
+
+```powershell
 # Chép nguyên trạng hai file nguồn (giữ bản gốc trong data_verdicts/)
-cp data_verdicts/train.json data_verdicts/train.jsonl train/
+Copy-Item data_verdicts\train.json, data_verdicts\train.jsonl train\
 
-# Chuẩn bị theo ID rồi chạy stage train duy nhất; chạy lại để tiếp tục từ ID kế tiếp
-bash train/train_k2_horizon_3_7b.sh
+# Xem số mẫu, thống kê token và điểm resume mà không tải model hoặc train
+powershell -ExecutionPolicy Bypass -File train\run_train.ps1 -PlanOnly
 
-# Xem ID bắt đầu/checkpoint sẽ dùng mà không tải model hoặc train
-bash train/train_k2_horizon_3_7b.sh --plan-only
+# Chuẩn bị theo ID rồi train; chạy lại cùng lệnh để tiếp tục từ checkpoint
+powershell -ExecutionPolicy Bypass -File train\run_train.ps1
 
-# Smoke test native reasoning tag trên model 4-bit
-python3 train/test_k2_think.py
+# Bỏ qua checkpoint cũ và train lại từ đầu
+powershell -ExecutionPolicy Bypass -File train\run_train.ps1 -Resume none
+
+# Smoke test thẻ reasoning (chỉ tokenizer, không cần GPU)
+python train\chat_compare.py --check-tokens
+
+# So sánh model gốc và model đã fine-tune
+python train\chat_compare.py
 ```
 
-`test_k2_think.py` tải model bằng MLX, xác nhận hai thẻ reasoning mỗi thẻ là một token, rồi sinh câu trả lời ngắn và kiểm tra thẻ đóng `</ifm|think>`.
+`chat_compare.py --check-tokens` xác nhận bốn thẻ điều khiển (`<ifm|think>`, `</ifm|think>`, `<|ifm|im_start|>`, `<|ifm|im_end|>`) mỗi thẻ là đúng một token và generation prompt kết thúc bằng `<ifm|think>`.
+

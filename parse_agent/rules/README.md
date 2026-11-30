@@ -1,4 +1,4 @@
-# Parse Agent Rules
+# Parse Agent Rules (Only works on Linux/Mac)
 
 The rules in this directory define a single-pass pipeline from raw Vietnamese legal text to a validated Legal English training record. Each raw record receives one model call. The model performs fact extraction, de-cueing, source-grounded legal analysis, and English drafting in that call.
 

@@ -51,9 +51,7 @@ hf_cache/
 *.pt
 *.bin
 *.safetensors
-*.npz
-*.adapter.npz
-adapters/
+train/data_k2/
 train/results_*.json
 train/results/
 
@@ -69,6 +67,7 @@ data_verdicts/raw.json
 .pytest_cache/
 .coverage
 htmlcov/
+PLAN.md
 
 # ==========================================
 # Environment Variables & Secrets
@@ -88,13 +87,9 @@ parse_agent/.opencode/
 # ==========================================
 # Operating System & IDEs
 # ==========================================
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
 ehthumbs.db
 Thumbs.db
+desktop.ini
 
 .vscode/
 .idea/

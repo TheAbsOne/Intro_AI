@@ -3,9 +3,11 @@
 """
 QLoRA fine-tuning of IFM/K2-Horizon-3.7B on Windows (CUDA) with PyTorch + PEFT + bitsandbytes.
 
-Port of the MLX stage (`mlx_lm.lora` + train_k2_horizon_3_7b.sh). Design goals:
-  * identical data format  : reads train/data_k2/{train,valid}.jsonl from the UNCHANGED prepare_data.py
-  * identical hyper-params : rank 32, scale 20, lr 5e-6 constant, batch 1, loss on assistant tokens only
+Single QLoRA training stage. Design goals:
+  * data format            : reads train/data_k2/{train,valid}.jsonl produced by prepare_data.py
+  * hyper-params           : rank 32, scale 20, lr 5e-6 constant, batch 1, loss on assistant tokens only
+# ORIGINAL docstring: "Port of the MLX stage (`mlx_lm.lora` + train_k2_horizon_3_7b.sh)" with the two goals
+#   above worded as "identical data format ... from the UNCHANGED prepare_data.py" / "identical hyper-params".
   * fits in 8 GB VRAM      : NF4 weights, frozen embedding on CPU, gradient checkpointing,
                              chunked cross-entropy (vocab = 250,624 -> full logits would need GBs)
   * resumable              : checkpoint every `save_every` steps (LoRA + optimizer), `--resume auto`
@@ -137,7 +139,7 @@ def load_model(cfg, args, device):
     num_layers = cfg.get("num_layers", n_layers)
     lora_cfg = LoraConfig(
         r=lp["rank"],
-        lora_alpha=lp["rank"] * lp["scale"],  # PEFT scaling = alpha / r  ==  MLX `scale`
+        lora_alpha=lp["rank"] * lp["scale"],  # PEFT scaling = alpha / r  ==  `scale` in the config (ORIGINAL: "== MLX `scale`")
         lora_dropout=lp.get("dropout", 0.0),
         target_modules=list(lp["keys"]),
         layers_to_transform=None if num_layers >= n_layers else list(range(n_layers - num_layers, n_layers)),
@@ -154,7 +156,8 @@ def load_model(cfg, args, device):
             if p.dtype != torch.float32:
                 p.data = p.data.float()
             n_trainable += p.numel()
-    print(f"[*] Trainable LoRA parameters: {n_trainable:,} (MLX README reports 67,829,760 for rank 32)")
+    # ORIGINAL: print(f"[*] Trainable LoRA parameters: {n_trainable:,} (MLX README reports 67,829,760 for rank 32)")
+    print(f"[*] Trainable LoRA parameters: {n_trainable:,}")
     if device.type == "cuda":
         print(f"[*] GPU memory after load: {torch.cuda.memory_allocated() / 2**30:.2f} GiB allocated")
     return model
@@ -171,7 +174,8 @@ def _ce_sum(hidden_chunk, target_chunk, lm_head):
 
 
 def sample_loss(model, item, device, loss_chunk, embed_on_cpu, grad_enabled):
-    """Mean cross-entropy over the supervised tokens of one sample (what MLX reports as loss).
+    """Mean cross-entropy over the supervised tokens of one sample (the reported loss).
+    # ORIGINAL: "... (what MLX reports as loss)."
 
     We bypass `model.forward(labels=...)` on purpose: it materialises logits for *every* position
     ([seq, 250624] in fp32 = ~4 GB at 4k tokens). Instead we run the transformer body, keep only
@@ -260,7 +264,8 @@ def load_checkpoint(model, optimizer, d: Path, device):
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="QLoRA fine-tuning of K2-Horizon-3.7B (Windows/CUDA port)")
+    # ORIGINAL description: "... (Windows/CUDA port)"
+    p = argparse.ArgumentParser(description="QLoRA fine-tuning of K2-Horizon-3.7B (Windows/CUDA)")
     p.add_argument("--config", default="train/config_k2_horizon_3_7b_qlora_hf.yaml")
     p.add_argument("--resume", default="auto", help="'auto' = latest checkpoint, 'none', or a checkpoint dir")
     p.add_argument("--iters", type=int, default=None, help="override number of optimizer updates")
@@ -311,7 +316,8 @@ def main():
 
     accum = cfg.get("grad_accumulation_steps", 1)
     if cfg.get("batch_size", 1) != 1:
-        raise ValueError("This port keeps batch_size = 1 (use grad_accumulation_steps to emulate larger batches).")
+        # ORIGINAL message: "This port keeps batch_size = 1 ..."
+        raise ValueError("This script keeps batch_size = 1 (use grad_accumulation_steps to emulate larger batches).")
     epochs = cfg.get("epochs", 1)
     total_steps = args.iters or (
         math.ceil(len(train_ds) / accum) * epochs if str(cfg.get("iters", "auto")) == "auto" else int(cfg["iters"])

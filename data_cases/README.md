@@ -33,7 +33,7 @@ Tập dữ liệu chứa **100% tình huống thực tế đời thường thu�
 | **Dưới định lượng & Hành chính** | 25.4% | 300 | Trộm dưới 2 triệu, đánh bạc dưới 5 triệu, gây thương tích dưới 11% tay không, hư hỏng tài sản dưới 2 triệu, pháo nổ dưới 6kg $ightarrow$ Xử phạt hành chính Nghị định 144/2021/NĐ-CP. |
 | **Loại trừ trách nhiệm hình sự** | 16.9% | 200 | Phòng vệ chính đáng (Điều 22), Tình thế cấp thiết (Điều 23), Sự kiện bất ngờ (Điều 20), Bắt giữ tội phạm (Điều 24 BLHS). |
 | **Chưa đủ tuổi chịu TNHS** | 12.7% | 150 | Dưới 14 tuổi (miễn trừ tuyệt đối) hoặc 14 đến dưới 16 tuổi phạm tội ít nghiêm trọng theo Điều 12 BLHS. |
-| **TỔNG CỘNG** | **100.0%** | **1180** | Format ChatML / Alpaca, sẵn sàng nạp cho MLX-LM / Unsloth / LLaMA-Factory. |
+| **TỔNG CỘNG** | **100.0%** | **1180** | Format ChatML / Alpaca, sẵn sàng nạp cho Hugging Face (transformers + PEFT) / Unsloth / LLaMA-Factory. |
 
 ---
 

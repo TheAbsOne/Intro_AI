@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
+Compare the base K2-Horizon-3.7B with the QLoRA-fine-tuned adapter on a few scenarios (Windows / CUDA),
+and smoke-test the reasoning tags.
 
 Usage (from the repo root):
     python train/chat_compare.py --adapter train/checkpoints/k2_horizon_3_7b_qlora_hf/final
@@ -60,7 +62,7 @@ IM_END = "<|ifm|im_end|>"
 
 
 def check_reasoning_tokens(tok):
-    """Equivalent of test_k2_think.py's tag check: each control tag must be exactly one token."""
+    """Tag check: each control tag must be exactly one token."""
     ok = True
     for tag in (THINK_OPEN, THINK_CLOSE, "<|ifm|im_start|>", IM_END):
         ids = tok(tag, add_special_tokens=False)["input_ids"]

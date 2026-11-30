@@ -135,7 +135,9 @@ Chạy xử lý batch qua OpenCode headless. Kết quả JSON tiếng Anh đư�
 
     python parse_agent/get_data_analyze.py
 
-> Bước này đã được dùng để tạo dữ liệu hiện có (trên Mac); chưa kiểm tra trên Windows. Nếu chỉ cần train lại thì bỏ qua và dùng sẵn train.json / train.jsonl.
+> Bước này đã được dùng để tạo dữ liệu hiện có và không cần chạy lại trên Windows; chỉ train lại thì bỏ qua và dùng sẵn train.json / train.jsonl. (Nếu sau này chạy lại, cần đặt `opencode` trong PATH hoặc biến môi trường `OPENCODE_BIN`.)
+
+
 
 ### Bước 3: Chép nguyên trạng hai file nguồn vào `train/`
 

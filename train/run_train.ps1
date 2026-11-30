@@ -1,4 +1,4 @@
-# Windows replacement for train_k2_horizon_3_7b.sh
+# Prepares the data and runs the single QLoRA training stage on Windows (NVIDIA CUDA).
 #
 #   powershell -ExecutionPolicy Bypass -File train\run_train.ps1              # train / resume automatically
 #   powershell -ExecutionPolicy Bypass -File train\run_train.ps1 -PlanOnly    # token stats + resume point, no model
@@ -17,8 +17,9 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"  # Windows has no symlinks by default
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $RepoRoot
 
-# Same data step as the .sh script - prepare_data.py is platform independent and unchanged.
-# (cp data_verdicts/train.* train/ becomes: Copy-Item data_verdicts\train.json, data_verdicts\train.jsonl train\)
+# Data step: prepare_data.py splits by ID and writes train/data_k2/.
+# ORIGINAL comment: "Same data step as the .sh script - prepare_data.py is platform independent and unchanged.
+#   (cp data_verdicts/train.* train/ becomes: Copy-Item data_verdicts\train.json, data_verdicts\train.jsonl train\)"
 python train/prepare_data.py --eval-count 150
 if ($LASTEXITCODE -ne 0) { throw "prepare_data.py failed (exit code $LASTEXITCODE)" }
 

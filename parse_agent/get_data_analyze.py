@@ -15,6 +15,7 @@ import gzip
 import re
 import argparse
 import subprocess
+import shutil
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List
 
@@ -30,9 +31,7 @@ DEFAULT_OUTPUT_JSONL = os.path.join(DATA_VERDICTS_DIR, "train.jsonl")
 DEFAULT_OUTPUT_JSON = os.path.join(DATA_VERDICTS_DIR, "train.json")
 DEFAULT_REJECT_FILE = os.path.join(CURRENT_DIR, "rejected_parsed.jsonl")
 
-OPENCODE_BIN = os.getenv("OPENCODE_BIN", "/Users/mac/.opencode/bin/opencode")
-if not os.path.exists(OPENCODE_BIN):
-    OPENCODE_BIN = "opencode"
+OPENCODE_BIN = os.getenv("OPENCODE_BIN") or shutil.which("opencode") or "opencode"
 
 
 def build_opencode_prompt(raw_document_text: str) -> str:
