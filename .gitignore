@@ -1,0 +1,107 @@
+# ==========================================
+# Python & Bytecode
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ==========================================
+# ML / LLM Training Checkpoints & Outputs
+# ==========================================
+checkpoints/
+train/checkpoints/
+outputs/
+saves/
+lora_output/
+wandb/
+runs/
+tensorboard/
+.cache/
+hf_cache/
+*.ckpt
+*.pt
+*.bin
+*.safetensors
+*.npz
+*.adapter.npz
+adapters/
+train/results_*.json
+train/results/
+
+# ==========================================
+# Raw Datasets (> 100MB)
+# ==========================================
+data_verdicts/raw.json
+
+# ==========================================
+# Logs & Testing
+# ==========================================
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+parse_agent/.env
+parse_agent/.env.*
+parse_agent/opencode.json
+parse_agent/claude.json
+parse_agent/train_*.jsonl
+parse_agent/rejected_*.jsonl
+parse_agent/*.db
+parse_agent/.opencode/
+
+# ==========================================
+# Operating System & IDEs
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*~
+opencode.json
+claude.json
+.claude/

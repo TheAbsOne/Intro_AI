@@ -1,0 +1,32 @@
+{
+  "dataset_name": "Vietnamese Legal Reasoning & Court Verdicts Raw Dataset (Stage 3 Merged)",
+  "sources": [
+    "tmquan/cbba-toaan-gov-vn (10,000 First-instance Criminal Court Verdicts)",
+    "data_cases/train_cases_cot.jsonl (1,180 Real-world Case Reasoning Scenarios: input + output merged)"
+  ],
+  "total_samples": 11180,
+  "breakdown": {
+    "court_verdicts_raw": 10000,
+    "pure_cases_cot_raw": 1180
+  },
+  "distribution_dieu_9_blhs_court_verdicts": {
+    "it_nghiem_trong": 4000,
+    "nghiem_trong": 3000,
+    "rat_nghiem_trong": 2000,
+    "dac_biet_nghiem_trong": 1000
+  },
+  "cases_label_breakdown": {
+    "not_guilty": 1000,
+    "guilty": 180
+  },
+  "schema": {
+    "fields": [
+      "id",
+      "raw"
+    ],
+    "description": "Mỗi phần tử chứa định danh 'id' (từ 1 đến 11180) và trường văn bản 'raw' (chuẩn string nguyên bản hoặc input + output gộp)"
+  },
+  "is_shuffled": true,
+  "random_seed": 42,
+  "file_size_mb": 202.9
+}

@@ -1,0 +1,22 @@
+# Windows + NVIDIA (RTX 4060 8GB) dependencies for the PyTorch port of the MLX training stage.
+#
+# STEP 1 - install PyTorch FIRST, from the CUDA index. `pip install torch` on Windows pulls a CPU-only
+# build from PyPI. Copy the exact command from https://pytorch.org/get-started/locally/
+# (Stable / Windows / Pip / Python / a CUDA version your driver supports), e.g.:
+#     pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Verify:  python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+#
+# STEP 2 - everything else:
+#     pip install -r train/requirements-windows.txt
+#
+# transformers is PINNED to 5.15.0, the version the K2-Horizon model card validated. Newer releases (e.g. 5.24)
+# pass the KV cache to the model under a different argument name (`cache` instead of `past_key_values`), which
+# K2's remote code does not understand: training still works (it never uses the cache) but text generation
+# degenerates into repeated tokens ("a a a a ...").
+transformers==5.15.0
+peft>=0.18.0
+bitsandbytes>=0.46.0     # official Windows wheels exist; QLoRA 4-bit NF4
+accelerate>=1.0.0
+safetensors>=0.5.0
+huggingface-hub>=0.25.0
+pyyaml>=6.0

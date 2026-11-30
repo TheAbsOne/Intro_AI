@@ -1,0 +1,55 @@
+
+model: "IFM/K2-Horizon-3.7B"
+revision: null            
+trust_remote_code: true   
+
+
+data: "train/data_k2"
+mask_prompt: true         # loss only on <ifm|think>... answer <|ifm|im_end|>
+
+fine_tune_type: "lora"
+num_layers: 36            # LoRA on the last N layers; the model has 36, so = all layers
+lora_parameters:
+  rank: 32
+  scale: 20.0             
+                          # PEFT multiplies by lora_alpha / rank  ->  lora_alpha = scale * rank = 640
+  dropout: 0.0
+  keys:                   
+    - "self_attn.q_proj"
+    - "self_attn.k_proj"
+    - "self_attn.v_proj"
+    - "self_attn.o_proj"
+    - "mlp.gate_proj"
+    - "mlp.up_proj"
+    - "mlp.down_proj"
+
+quantization:             
+  bits: 4
+  type: "nf4"
+  double_quant: true
+  compute_dtype: "bfloat16"
+
+batch_size: 1             # one sample per micro-step
+grad_accumulation_steps: 1
+grad_checkpoint: true
+max_seq_length: 4096      # 4096 so activations fit in 8 GB VRAM.
+                          
+                          # which would cut off the end of the answer + the stop token).
+loss_chunk: 128           #  tokens per lm_head/cross-entropy chunk (vocab is 250,624!)
+embed_on_cpu: true        #  keep the frozen 1.28 GB embedding table in system RAM
+
+optimizer: "adamw"
+learning_rate: 5.0e-6     # constant (no schedule configured there either)
+weight_decay: 0.01        # torch default is 0.0, so set explicitly
+max_grad_norm: 0.0        # 0 = no clipping 
+iters: auto               # auto = (kept training records / grad_accumulation_steps) x epochs
+epochs: 1
+
+steps_per_report: 1
+steps_per_eval: 200
+val_batches: -1           # -1 = whole valid.jsonl (150 records)
+save_every: 200
+save_total_limit: 3       # rolling checkpoints; each one holds LoRA + optimizer state (~0.8 GB)
+adapter_path: "train/checkpoints/k2_horizon_3_7b_qlora_hf"   
+
+seed: 42
