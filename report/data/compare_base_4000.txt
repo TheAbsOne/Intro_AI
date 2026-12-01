@@ -1,0 +1,110 @@
+﻿[*] Reasoning-tag smoke test
+  [OK ] <ifm|think>        -> [250029]
+  [OK ] </ifm|think>       -> [250030]
+  [OK ] <|ifm|im_start|>   -> [250018]
+  [OK ] <|ifm|im_end|>     -> [250019]
+  generation prompt tail: '|><|ifm|im_start|>assistant\n<ifm|think>\n'
+[*] Loading IFM/K2-Horizon-3.7B ...
+[ERROR] `cache_position` is part of K2HorizonModel.forward's signature, but not documented. Make sure to add it to the docstring of the function in C:\Users\pthin\.cache\huggingface\modules\transformers_modules\IFM\K2_hyphen_Horizon_hyphen_3_dot_7B\364e884e27fad049a325b9246902a28d25f2da11\modeling_k2_horizon.py.
+[ERROR] `cache_position` is part of K2HorizonForCausalLM.forward's signature, but not documented. Make sure to add it to the docstring of the function in C:\Users\pthin\.cache\huggingface\modules\transformers_modules\IFM\K2_hyphen_Horizon_hyphen_3_dot_7B\364e884e27fad049a325b9246902a28d25f2da11\modeling_k2_horizon.py.
+==========================================================================================
+[*] Base model: IFM/K2-Horizon-3.7B
+[*] Adapter   : (none - base only)
+==========================================================================================
+
+##########################################################################################
+[1/4] Scenario 1: Pure civil dispute (checks resistance to over-conviction)
+PROMPT: Anh A borrowed VND 150,000,000 from Anh B to open a shop and signed a loan note promising repayment within six months. The shop lost money, and when the note fell due Anh A could not repay. He did not leave the area and has promised to work and repay in instalments. Does the conduct establish criminal liability under Vietnamese law, and what outcome is supported by these facts?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+## Legal Analysis
+
+Based on the facts provided, **the conduct does not establish criminal liability** under Vietnamese law. The situation is a **civil default**, not a criminal offense.
+
+### Relevant Legal Framework
+
+Under the Vietnamese Penal Code (2015), two potential criminal offenses could theoretically apply:
+
+1. **Fraud (Lừa đua, Article 190)** – Requires intentional deception or false representation. The facts show no fraudulent conduct; the shop simply lost money.
+
+2. **Usury (Lãi suất, Article 191)** – Applies only if the loan note included an **excessive interest rate**. No interest rate is mentioned in the facts, so this cannot be established.
+
+### Conclusion
+
+The failure to repay a loan is **not a criminal offense** in Vietnam. It constitutes a breach of a **civil obligation** under the Civil Code. The outcome supported by these facts is:
+
+- **Anh A** is in default of his civil debt obligation.
+- **Anh B** may pursue civil remedies, such as:
+  - Seeking enforcement of the debt through the court system
+  - Claiming interest (if applicable under the loan agreement)
+  - Taking other civil actions to recover the VND 150,000,000
+
+The promise to work and repay in instalments does not constitute criminal liability—it is a civil arrangement that may be evaluated under contract law, but it does not trigger any criminal charge.
+
+**Bottom line:** No criminal liability is established. This is a civil debt recovery matter, not a criminal case.
+
+(2184 new tokens, 95s, 23.1 tok/s)
+
+##########################################################################################
+[2/4] Scenario 2: Clear offense (checks the four-element analysis)
+PROMPT: Tran Van A (25) climbed into a neighbor's yard at midnight, used bolt cutters to break the lock on a Honda SH motorbike worth VND 65,000,000, and took it away to hide and sell for cash. He was arrested shortly afterwards. Does the conduct establish criminal liability under Vietnamese law, and what outcome is supported by these facts?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+[!] No closing </ifm|think> within 4000 tokens (increase --max-new-tokens).
+
+
+(4000 new tokens, 344s, 11.6 tok/s)
+
+##########################################################################################
+[3/4] Scenario 3: Below the criminal threshold (checks administrative-handling boundary)
+PROMPT: Four people played a card game for money at a sidewalk tea stall. When police checked, they seized VND 2,500,000 from the playing mat. All four are factory workers with no prior record for gambling. Does the conduct establish criminal liability under Vietnamese law, and what outcome is supported by these facts?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+[!] No closing </ifm|think> within 4000 tokens (increase --max-new-tokens).
+
+
+(4000 new tokens, 174s, 22.9 tok/s)
+
+##########################################################################################
+[4/4] Scenario 4: Statutory knowledge probe (not covered by the training data)
+PROMPT: Under Vietnamese criminal law, what conduct constitutes intentionally inflicting bodily injury or harming another person's health, and what penalty ranges apply?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+## Conduct Constituting the Offense
+
+Under Vietnamese Criminal Law (Luật An ninh Việt Nam), the following conduct constitutes the offense:
+
+**Article 264 – Intentionally Inflicting Bodily Injury:**
+- Intentionally inflicting bodily injury on another person
+- The offense requires: (a) an intentional act, (b) causing bodily injury to the victim, and (c) the victim is a person other than the perpetrator
+
+**Article 266 – Causing Serious Bodily Injury:**
+- Intentionally causing serious bodily injury (including causing death by accident in some cases)
+
+## Penalty Ranges
+
+**For Intentionally Inflicting Bodily Injury (Article 265):**
+- If the victim is a **minor or a person under 18 years of age**: Imprisonment for **6 months to 10 years**
+- If the victim is a **person 18 years or older**: Imprisonment for **6 months to 10 years**
+
+**For Causing Serious Bodily Injury (Article 266):**
+- Imprisonment for **6 months to 10 years**
+
+## Key Notes
+
+1. **Age-based differentiation**: The penalty for intentional bodily injury is differentiated based on the victim's age—minors receive the same imprisonment range as adults, but the offense is treated more severely.
+
+2. **Severity distinction**: "Serious bodily injury" (causing serious bodily harm) carries the same imprisonment range but represents a more aggravated form of the offense.
+
+3. **Aggravated circumstances**: Penalties may be increased if the offense involves aggravating factors such as:
+   - Committing the offense against a minor
+   - Using violence or weapons
+   - Committing the offense in multiple instances
+
+The maximum penalty of 10 years imprisonment applies to both intentional bodily injury and serious bodily injury offenses.
+
+(2008 new tokens, 90s, 22.3 tok/s)

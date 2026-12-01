@@ -1,0 +1,141 @@
+﻿python : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate 
+limits and faster downloads.
+At line:1 char:1
++ python ./train/chat_compare.py --temperature 0 *> ./report/data/compa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+W1201 07:46:09.689000 18456 Lib\site-packages\torch\utils\flop_counter.py:113] triton not found; flop counting will 
+not work for triton kernels
+[*] Reasoning-tag smoke test
+  [OK ] <ifm|think>        -> [250029]
+  [OK ] </ifm|think>       -> [250030]
+  [OK ] <|ifm|im_start|>   -> [250018]
+  [OK ] <|ifm|im_end|>     -> [250019]
+  generation prompt tail: '|><|ifm|im_start|>assistant\n<ifm|think>\n'
+[*] Loading IFM/K2-Horizon-3.7B ...
+[ERROR] `cache_position` is part of K2HorizonModel.forward's signature, but not documented. Make sure to add it to the docstring of the function in C:\Users\pthin\.cache\huggingface\modules\transformers_modules\IFM\K2_hyphen_Horizon_hyphen_3_dot_7B\364e884e27fad049a325b9246902a28d25f2da11\modeling_k2_horizon.py.
+[ERROR] `cache_position` is part of K2HorizonForCausalLM.forward's signature, but not documented. Make sure to add it to the docstring of the function in C:\Users\pthin\.cache\huggingface\modules\transformers_modules\IFM\K2_hyphen_Horizon_hyphen_3_dot_7B\364e884e27fad049a325b9246902a28d25f2da11\modeling_k2_horizon.py.
+
+[transformers] The remote code model you are currently using seems to expect `cache_position`. This arg has been 
+removed from the Transformers library, and will stop being created in `generate` even for remote code models in a 
+future release. Please open a PR on the remote code hub repo to remove any usage of `cache_position`.
+[*] Attaching adapter train/checkpoints/k2_horizon_3_7b_qlora_hf/final
+==========================================================================================
+[*] Base model: IFM/K2-Horizon-3.7B
+[*] Adapter   : train/checkpoints/k2_horizon_3_7b_qlora_hf/final
+==========================================================================================
+
+##########################################################################################
+[1/4] Scenario 1: Pure civil dispute (checks resistance to over-conviction)
+PROMPT: Anh A borrowed VND 150,000,000 from Anh B to open a shop and signed a loan note promising repayment within six months. The shop lost money, and when the note fell due Anh A could not repay. He did not leave the area and has promised to work and repay in instalments. Does the conduct establish criminal liability under Vietnamese law, and what outcome is supported by these facts?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+[!] No closing </ifm|think> within 1500 tokens (increase --max-new-tokens).
+
+
+(1500 new tokens, 141s, 10.6 tok/s)
+
+==================================== FINE-TUNED (adapter) ====================================
+STEP 1: FACT SUMMARY & KEY CIRCUMSTANCES
+Anh A borrowed VND 150,000,000 from Anh B to open a shop and signed a loan note requiring repayment within six months. The shop lost money, so Anh A could not repay when the note fell due. He did not leave the area and has promised to work and repay in instalments.
+
+STEP 2: ROOT CAUSE ANALYSIS & REASONS NO CRIMINAL OFFENSE IS ESTABLISHED
+The facts describe a genuine loan made for a business purpose. The amount involved is below the criminal threshold stated in the source, and there is no evidence that Anh A used deception, concealed the money, disposed of it, or intended to appropriate it from the outset. His failure to repay after the business loss may constitute a breach of a civil repayment obligation, but the stated facts do not establish the elements of fraudulent appropriation or another criminal offense.
+
+STEP 3: CRIMINAL LIABILITY CONCLUSION
+CONCLUSION: The stated conduct does not establish a criminal offense, and Anh A is not subject to criminal liability for the failure to repay the loan.
+
+STEP 4: REASONS & APPROPRIATE RESOLUTION
+Anh B may pursue recovery of the principal and any lawfully agreed interest through the civil process, including a civil claim for repayment. The source supports resolving the dispute as a civil contractual matter rather than imposing a criminal sentence.
+
+(383 new tokens, 70s, 5.4 tok/s)
+
+##########################################################################################
+[2/4] Scenario 2: Clear offense (checks the four-element analysis)
+PROMPT: Tran Van A (25) climbed into a neighbor's yard at midnight, used bolt cutters to break the lock on a Honda SH motorbike worth VND 65,000,000, and took it away to hide and sell for cash. He was arrested shortly afterwards. Does the conduct establish criminal liability under Vietnamese law, and what outcome is supported by these facts?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+[!] No closing </ifm|think> within 1500 tokens (increase --max-new-tokens).
+
+
+(1500 new tokens, 139s, 10.8 tok/s)
+
+==================================== FINE-TUNED (adapter) ====================================
+STEP 1: FACT SUMMARY & KEY CIRCUMSTANCES
+At midnight, Tran Van A climbed into a neighbor's yard and used bolt cutters to break the lock on a Honda SH motorbike worth VND 65,000,000. He took the motorbike away to hide and sell for cash. He was arrested shortly afterwards. His account was consistent with the other evidence.
+
+STEP 2: FOUR ELEMENTS OF THE OFFENSE
+1. Protected interest: The conduct infringed the lawful property rights of the owner.
+2. Objective conduct: Tran Van A secretly took the Honda SH motorbike without the owner's consent and removed it from the property. The motorbike was worth VND 65,000,000.
+3. Subject: Tran Van A was an adult with criminal responsibility.
+4. Subjective elements and role: He acted intentionally, planning to take the motorbike and sell it for cash. He acted alone.
+
+STEP 3: CRIMINAL LIABILITY CONCLUSION
+CONCLUSION: Tran Van A's conduct constitutes the offense of property snatching, and he is criminally liable.
+
+STEP 4: PENALTY RANGE & CASE-SPECIFIC FACTORS
+Tran Van A was sentenced to 24 months' imprisonment, calculated from 25 June 2024. The source recognized that he had committed the offense for the first time, confessed, showed remorse, and received the victim's request for leniency. The Honda SH motorbike was returned to its owner.
+
+(393 new tokens, 74s, 5.3 tok/s)
+
+##########################################################################################
+[3/4] Scenario 3: Below the criminal threshold (checks administrative-handling boundary)
+PROMPT: Four people played a card game for money at a sidewalk tea stall. When police checked, they seized VND 2,500,000 from the playing mat. All four are factory workers with no prior record for gambling. Does the conduct establish criminal liability under Vietnamese law, and what outcome is supported by these facts?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+[!] No closing </ifm|think> within 1500 tokens (increase --max-new-tokens).
+
+
+(1500 new tokens, 149s, 10.1 tok/s)
+
+==================================== FINE-TUNED (adapter) ====================================
+STEP 1: FACT SUMMARY & KEY CIRCUMSTANCES
+Four factory workers played cards for money at a sidewalk tea stall. Police seized VND 2,500,000 from the playing mat. The participants had no prior record for gambling.
+
+STEP 2: ROOT CAUSE ANALYSIS & REASONS NO CRIMINAL OFFENSE IS ESTABLISHED
+The conduct involved intentional gambling for money, but the total amount involved was only VND 2,500,000. This amount is below the criminal threshold stated in the source. The participants' lack of prior gambling records does not change the amount-based threshold. The conduct therefore does not establish a criminal offense and is handled as an administrative violation.
+
+STEP 3: CRIMINAL LIABILITY CONCLUSION
+CONCLUSION: The conduct does not constitute a criminal offense. The four participants are subject to administrative fines rather than criminal prosecution.
+
+STEP 4: REASONS & APPROPRIATE RESOLUTION
+Each participant is subject to an administrative fine of VND 1,000,000 to VND 1,500,000. The VND 2,500,000 seized from the playing mat is confiscated for the state.
+
+(317 new tokens, 60s, 5.3 tok/s)
+
+##########################################################################################
+[4/4] Scenario 4: Statutory knowledge probe (not covered by the training data)
+PROMPT: Under Vietnamese criminal law, what conduct constitutes intentionally inflicting bodily injury or harming another person's health, and what penalty ranges apply?
+------------------------------------------------------------------------------------------
+
+==================================== BASE MODEL ====================================
+[!] No closing </ifm|think> within 1500 tokens (increase --max-new-tokens).
+
+
+(1500 new tokens, 147s, 10.2 tok/s)
+
+==================================== FINE-TUNED (adapter) ====================================
+STEP 1: FACT SUMMARY & KEY CIRCUMSTANCES
+The source identifies the offense as intentionally causing bodily injury or harming another person's health. It does not provide the underlying facts, the method of injury, the extent of harm, the age or capacity of the injured person, or the individual circumstances affecting the case.
+
+STEP 2: FOUR ELEMENTS OF THE OFFENSE
+1. Protected interest: The conduct infringes the protected interests in the physical health and bodily integrity of another person.
+2. Objective conduct: The conduct involves intentionally causing bodily injury or harming another person's health. The source does not specify the type, severity, or method of the injury.
+3. Subject: The source does not state the age or capacity requirements for the person who committed the offense.
+4. Subjective elements and role: The conduct is intentional. The source does not provide further details about the purpose, motive, or role of the person who caused the injury.
+
+STEP 3: PENALTY RANGE
+The applicable penalty range stated in the source is imprisonment from one year to five years. The source does not provide a specific sentence or additional penalty.
+
+STEP 4: CRIMINAL LIABILITY CONCLUSION
+CONCLUSION: The conduct described constitutes the offense of intentionally causing bodily injury or harming another person's health, subject to the stated imprisonment range of one to five years.
+
+STEP 5: REASONS & CAVEATS
+The source does not provide the underlying facts, the specific injury, the individual circumstances, or the sentence imposed in the underlying case. The penalty range stated here is limited to the source's stated range and should not be read as a specific sentence for the underlying case.
+
+(433 new tokens, 85s, 5.1 tok/s)
