@@ -1,0 +1,748 @@
+\documentclass[11pt,a4paper]{article}
+\emergencystretch=2em
+
+% --- Essential Packages ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{geometry}
+\geometry{
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm
+}
+
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% --- Placeholders to fill in before submission (shown in red) ---
+\newcommand{\todo}[1]{{\color{red}[\textbf{TODO:} #1]}}
+\newcommand{\GroupNo}{Group 29}
+\newcommand{\Supervisor}{Đàm Quang Tuấn}
+
+% --- Custom Page Styles ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textit{Hanoi University of Science and Technology --- School of Information and Communication Technology}}
+\fancyhead[R]{\small \thepage}
+\fancyfoot[L]{\footnotesize \textit{AI Project Report --- Criminal Liability Prediction \& QLoRA Fine-Tuning of K2-Horizon-3.7B}}
+\fancyfoot[R]{\footnotesize \GroupNo}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+% Code and Verbatim Styling
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!6},
+  rulecolor=\color{gray!35},
+  tabsize=2,
+  showstringspaces=false
+}
+
+\begin{document}
+
+% =========================================================================
+% COVER PAGE
+% =========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  % Outer Dark Crimson Border
+  \draw[line width=2.5pt, color=red!60!black]
+    ([xshift=1.2cm, yshift=-1.2cm]current page.north west)
+    rectangle
+    ([xshift=-1.2cm, yshift=1.2cm]current page.south east);
+
+  % Inner Gold Border
+  \draw[line width=0.8pt, color=yellow!70!black]
+    ([xshift=1.35cm, yshift=-1.35cm]current page.north west)
+    rectangle
+    ([xshift=-1.35cm, yshift=1.35cm]current page.south east);
+
+\end{tikzpicture}
+
+\begin{center}
+  \vspace*{-0.5cm}
+  {\large \textbf{HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY}}\\[0.2cm]
+  {\large \textbf{SCHOOL OF INFORMATION AND COMMUNICATION TECHNOLOGY}}\\[0.4cm]
+  \rule{5cm}{0.8pt}\\[0.1cm]
+  \rule{2.5cm}{0.5pt}\\[1.2cm]
+
+\vspace{1.6cm}
+
+
+  {\LARGE \textbf{AI PROJECT REPORT}}\\[0.2cm]
+  {\large IT3160E --- Introduction to Artificial Intelligence}\\[0.6cm]
+  {\Large \textbf{Autonomous Criminal Liability Prediction for the Vietnamese Penal Code Using Single-Pass Chain-of-Thought Distillation and QLoRA Fine-Tuning of K2-Horizon-3.7B}}\\[1.5cm]
+\end{center}
+
+\vspace{0.4cm}
+\noindent
+\begin{minipage}[t]{0.45\textwidth}
+  \textbf{\large Supervisor:}\\[0.2cm]
+  {\large \Supervisor}\\[0.4cm]
+  \textbf{\large \GroupNo}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.5\textwidth}
+  \begin{flushright}
+  \textbf{\large Student Team:}\\[0.2cm]
+  \begin{tabular}{r@{\quad---\quad}l}
+    Đặng Minh Tiến & 202516622 \\
+    Phạm Tiến Thịnh & 202516681 \\
+    Phạm Thái Sơn & 202516619 \\
+    Nguyễn Trọng Khôi & 202516580 \\
+    Hoàng Anh Tú & 202516628 \\
+  \end{tabular}
+  \end{flushright}
+\end{minipage}
+
+\vfill
+\begin{center}
+  {\large \textbf{Hanoi, December 2026}}
+\end{center}
+\end{titlepage}
+
+\newpage
+\setcounter{page}{2}
+
+% =========================================================================
+% PAPER HEADING & ABSTRACT
+% =========================================================================
+\begin{center}
+  {\Large \textbf{Autonomous Criminal Liability Prediction for the Vietnamese Penal Code Using Single-Pass Chain-of-Thought Distillation and QLoRA Fine-Tuning of K2-Horizon-3.7B}}\\[0.4cm]
+  {\normalsize Đặng Minh Tiến, Phạm Tiến Thịnh, Phạm Thái Sơn, Nguyễn Trọng Khôi, Hoàng Anh Tú}\\[0.2cm]
+  {\small \textit{School of Information and Communication Technology,}}\\
+  {\small \textit{Hanoi University of Science and Technology,}}\\
+  {\small \textit{No1. Dai Co Viet st., Hanoi, Vietnam}}\\[0.4cm]
+\end{center}
+
+\begin{quote}
+\small
+\textbf{Abstract.} Autonomous legal reasoning from factual narratives is a demanding task for artificial intelligence in the judicial domain. Given an unstructured incident description, a system must decide whether the conduct constitutes a criminal offense, verify the constituent elements, separate criminal conduct from civil or administrative matters, and indicate the applicable penalty range. For the Vietnamese Penal Code (Law No. 100/2015/QH13, amended by Law No. 12/2017/QH14), three obstacles arise: (1) \textit{over-conviction bias}, because published court verdicts almost always record convictions; (2) hardware limits, since we train on a single consumer GPU (NVIDIA RTX 4060, 8~GB VRAM); and (3) the limited and unreliable statutory knowledge of lightweight models.
+
+We build an end-to-end pipeline around the open-weight model \textbf{IFM/K2-Horizon-3.7B}. A single-pass Parse Agent converts each raw Vietnamese court judgment into a structured record (\texttt{instruction}, \texttt{thinking}, \texttt{output}) written directly in Legal English, after removing procedural cues and following a fixed four-step reasoning schema. The parsed corpus of 3,456 records is split by record ID into 3,306 training records and 150 held-out evaluation records. We fine-tune with 4-bit NF4 QLoRA (rank 32, scaling factor 20) for one epoch of 3,306 optimizer updates with prompt masking, a constant learning rate of $5\times10^{-6}$, and a maximum length of 4,096 tokens.
+
+On the 150 held-out records, the token-averaged validation loss falls from \textbf{1.640} (base model) to \textbf{0.650} (final adapter), a reduction of 60.4\% (perplexity from 5.15 to 1.91), and the loss is lower on all 150 records. In four hand-designed scenarios, the base model fails to close its reasoning trace within 1,500 tokens in all four cases (and in two of four cases even within 4,000 tokens), whereas the fine-tuned model returns a complete four-step answer in 317--433 tokens and reaches the correct disposition in all four. However, fine-tuning does not add statutory knowledge: we observe a wrong offense label, a wrong penalty bracket, and invented verdict details. A semantic-similarity benchmark on the 150 held-out records is left as future work.
+
+\vspace{0.2cm}
+\noindent
+\textbf{Keywords:} legal artificial intelligence, chain-of-thought distillation, vietnamese penal code, crime qualification, parameter-efficient fine-tuning, qlora, low-rank adapter, k2-horizon.
+\end{quote}
+
+\vspace{0.3cm}
+
+% =========================================================================
+% SECTION 1: INTRODUCTION
+% =========================================================================
+\section{Introduction}
+
+Automated legal reasoning and judicial decision support have become important topics in artificial intelligence \cite{zhong2020nlp,chalkidis2020legal}. Applying them to criminal law is harder than standard text classification, because the answer must follow a structured legal syllogism rather than a surface pattern.
+
+Under the civil law tradition of the Vietnamese Penal Code \cite{penalcode2015}, determining criminal liability requires a multi-step evaluation:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Factual Reconstruction:} Extracting objective actions, mental intent, damaged legal relations, and concrete metrics (monetary values, injury percentages, contraband weights) from everyday descriptions without legal cues.
+  \item \textbf{Four Elements of Crime Verification:} Validating the Object (\textit{Khách thể}), the Objective Aspect (\textit{Mặt khách quan}), the Subject (\textit{Chủ thể}), and the Subjective Aspect (\textit{Mặt chủ quan}).
+  \item \textbf{Civil--Administrative--Criminal Boundary:} Separating a breach of civil contract (for example, failure to repay a loan because of objective insolvency under the Civil Code 2015 \cite{civilcode2015}) from criminal fraudulent appropriation (Article 174) or abuse of trust (Article 175).
+  \item \textbf{Sub-Threshold and Justification Exclusions:} Recognizing that conduct below a statutory threshold is an administrative violation (for example, Decree No. 144/2021/N\DJ-CP \cite{decree144}), and that acts under legitimate defense (Article 22), urgent necessity (Article 23), or by persons under the age of criminal responsibility (Article 12) are exempt.
+\end{enumerate}
+
+\newpage
+
+A model trained naively on court records inherits a strong bias. Because published verdicts document almost exclusively convictions, the model learns that nearly every narrative is a crime. We call this \textbf{Over-Conviction Bias}.
+
+Moreover, research groups and students work under severe \textbf{hardware constraints}. Continued pretraining of multi-billion-parameter models on large legal corpora needs enterprise GPU clusters. In this project we train on one RTX 4060 with 8~GB of VRAM, so we adapt a pretrained model with parameter-efficient fine-tuning and concentrate on the model's reasoning and output format rather than on adding knowledge.
+
+Our contributions are:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Single-Pass Distillation Pipeline:} One Parse Agent call per raw judgment removes procedural cues, grounds the analysis in the source's conclusion, and writes the whole record directly in Legal English, so no separate translation stage is needed.
+  \item \textbf{Anti-Over-Conviction Data Design:} The target corpus combines 10,000 real verdicts stratified by the gravity tiers of Article 9 with 1,000 inverted non-criminal scenarios (civil defaults, sub-threshold infractions, justification exclusions, and underage exemptions).
+  \item \textbf{An 8~GB QLoRA Recipe:} NF4 weights, a frozen embedding table kept in system RAM, gradient checkpointing, chunked cross-entropy for a 250,624-token vocabulary, and prompt masking, with records longer than 4,096 tokens dropped instead of truncated.
+  \item \textbf{Before/After Evaluation:} Validation loss on 150 held-out records, a side-by-side comparison of the base model and the fine-tuned model on four scenarios using the same weights, and an error analysis checked against the text of the Penal Code.
+\end{itemize}
+
+The rest of the report is organized as follows: Section 2 reviews the theoretical foundations; Section 3 describes the proposed pipeline and training setup; Section 4 presents the experimental results and error analysis; Section 5 concludes and lists future work.
+
+\newpage
+
+% =========================================================================
+% SECTION 2: LITERATURE REVIEW
+% =========================================================================
+\section{Literature Review}
+
+\subsection{Knowledge Math}
+
+\subsubsection{Matrix and Norm}
+\textbf{Definition:} A vector $\mathbf{x} = [x_1, x_2, \dots, x_n]$ is a row vector, and $\mathbf{x} = [x_1, x_2, \dots, x_n]^T$ is a column vector. Likewise, $\mathbf{X} = [\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_n]$ places the vectors $\mathbf{x}_j$ next to each other from left to right, while $\mathbf{X} = [\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_n]^T$ places them above each other from top to bottom.
+
+In neural language modeling, input tokens are mapped to an embedding matrix $\mathbf{X} \in \mathbb{R}^{m \times d}$, where $m$ is the sequence length and $d$ is the embedding dimension:
+\begin{equation}
+  \mathbf{X} = \begin{bmatrix}
+    x_{1,1} & x_{1,2} & \cdots & x_{1,d} \\
+    x_{2,1} & x_{2,2} & \cdots & x_{2,d} \\
+    \vdots & \vdots & \ddots & \vdots \\
+    x_{m,1} & x_{m,2} & \cdots & x_{m,d}
+  \end{bmatrix} \in \mathbb{R}^{m \times d}
+\end{equation}
+
+\textbf{Norm:} For a parameter matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$, the \textbf{Frobenius norm} $\|\mathbf{A}\|_F$ is the square root of the sum of squares of all elements:
+\begin{equation}
+  \|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^m \sum_{j=1}^n a_{ij}^2} = \sqrt{\text{Tr}(\mathbf{A}^T \mathbf{A})}
+\end{equation}
+
+\subsubsection{Derivative of a Function with Multiple Variables}
+For a vector-valued function $\mathbf{h}(\mathbf{x}): \mathbb{R}^k \rightarrow \mathbb{R}^n$, the first derivative (Jacobian) is
+\begin{equation}
+  \nabla \mathbf{h}(\mathbf{x}) \triangleq \begin{bmatrix}
+    \frac{\partial h_1(\mathbf{x})}{\partial x_1} & \frac{\partial h_2(\mathbf{x})}{\partial x_1} & \cdots & \frac{\partial h_n(\mathbf{x})}{\partial x_1} \\
+    \frac{\partial h_1(\mathbf{x})}{\partial x_2} & \frac{\partial h_2(\mathbf{x})}{\partial x_2} & \cdots & \frac{\partial h_n(\mathbf{x})}{\partial x_2} \\
+    \vdots & \vdots & \ddots & \vdots \\
+    \frac{\partial h_1(\mathbf{x})}{\partial x_k} & \frac{\partial h_2(\mathbf{x})}{\partial x_k} & \cdots & \frac{\partial h_n(\mathbf{x})}{\partial x_k}
+  \end{bmatrix} \in \mathbb{R}^{k \times n}
+\end{equation}
+
+\noindent
+\textbf{Product rule:} for functions with compatible dimensions,
+\begin{equation}
+  \nabla \left( \mathbf{f}(\mathbf{X})^T \mathbf{g}(\mathbf{X}) \right) = \left( \nabla \mathbf{f}(\mathbf{X}) \right) \mathbf{g}(\mathbf{X}) + \left( \nabla \mathbf{g}(\mathbf{X}) \right) \mathbf{f}(\mathbf{X})
+\end{equation}
+
+\noindent
+\textbf{Chain rule:}
+\begin{equation}
+  \nabla_{\mathbf{X}} g(\mathbf{f}(\mathbf{X})) = \nabla_{\mathbf{X}} \mathbf{f}^T \nabla_{\mathbf{f}} g
+\end{equation}
+
+\newpage
+
+\subsubsection{Scaled Dot-Product Attention Mechanism}
+The core operation of a transformer \cite{vaswani2017attention} is scaled dot-product attention. With queries $\mathbf{Q} = \mathbf{X}\mathbf{W}_Q$, keys $\mathbf{K} = \mathbf{X}\mathbf{W}_K$, and values $\mathbf{V} = \mathbf{X}\mathbf{W}_V$:
+\begin{equation}
+  \text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{softmax}\left( \frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}} + \mathbf{M} \right)\mathbf{V}
+\end{equation}
+where $\mathbf{M}$ is the causal mask enforcing autoregressive consistency, and the softmax acts row-wise:
+\begin{equation}
+  \text{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{d_k} e^{z_j}}
+\end{equation}
+
+\subsection{Autoregressive Language Modeling}
+
+\subsubsection{Next-Token Factorization}
+An autoregressive decoder models the probability of a token sequence $\mathbf{X} = (x_1, \dots, x_T)$ as
+\begin{equation}
+  P(\mathbf{X}; \Theta) = \prod_{t=1}^T P(x_t \mid x_1, \dots, x_{t-1}; \Theta) = \prod_{t=1}^T \frac{\exp(\mathbf{w}_{x_t}^T \mathbf{h}_t)}{\sum_{v \in \mathcal{V}} \exp(\mathbf{w}_v^T \mathbf{h}_t)}
+\end{equation}
+where $\mathbf{h}_t \in \mathbb{R}^d$ is the hidden state of the final decoder layer, $\mathcal{V}$ is the vocabulary, and $\mathbf{w}_v$ is the output projection vector of token $v$.
+
+\subsubsection{Loss Function and Optimization}
+In instruction fine-tuning with prompt masking, prompt tokens $1 \dots S$ receive zero loss, and optimization focuses on the reasoning and answer tokens $S+1 \dots T$:
+\begin{equation}
+  J(\Theta) = - \frac{1}{T - S} \sum_{t=S+1}^T \log P(x_t \mid \mathbf{x}_{<t}; \Theta)
+\end{equation}
+The same quantity, averaged over all supervised tokens of the evaluation set, is the \textit{validation loss} reported in Section 4, and its exponential is the perplexity.
+
+Parameters are updated with AdamW \cite{loshchilov2019adamw}:
+\begin{align}
+  \mathbf{m}_t &= \beta_1 \mathbf{m}_{t-1} + (1 - \beta_1) \mathbf{g}_t \\
+  \mathbf{v}_t &= \beta_2 \mathbf{v}_{t-1} + (1 - \beta_2) \mathbf{g}_t^2 \\
+  \hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{1 - \beta_1^t}, \quad \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1 - \beta_2^t} \\
+  \Theta_t &= \Theta_{t-1} - \eta \left( \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon} + \lambda \Theta_{t-1} \right)
+\end{align}
+with $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$, decoupled weight decay $\lambda = 0.01$, and a \textbf{constant} learning rate $\eta = 5\times10^{-6}$ (no warm-up and no decay schedule).
+
+\subsubsection{Cross-Entropy over a Large Vocabulary}
+The vocabulary of K2-Horizon has 250,624 tokens. Computing logits for every position of a 4,096-token sequence in float32 would take about 4~GB. Because the loss is needed only at supervised positions, we run the transformer body, keep the hidden states at positions that carry a label, and compute the output projection and cross-entropy in small checkpointed chunks (128 tokens per chunk), which keeps the memory use bounded.
+
+\newpage
+
+\subsection{Parameter-Efficient Fine-Tuning: QLoRA}
+
+Full fine-tuning of a multi-billion-parameter model needs not only the weights but also gradients and two AdamW moment buffers, which together take tens of gigabytes and are impossible on an 8~GB GPU. LoRA \cite{hu2022lora} and QLoRA \cite{dettmers2023qlora} remove this cost with a two-part design:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Frozen Quantized Backbone ($\mathbf{W}_0$):} The pretrained weights $\mathbf{W}_0 \in \mathbb{R}^{d \times k}$ are frozen and stored in 4-bit NormalFloat (\textbf{NF4}) with double quantization of the scaling constants. No gradients or optimizer states are allocated for them.
+  \item \textbf{Trainable Low-Rank Adapters ($\mathbf{A}, \mathbf{B}$):} In parallel with each frozen linear layer, matrices $\mathbf{A} \in \mathbb{R}^{r \times k}$ and $\mathbf{B} \in \mathbb{R}^{d \times r}$ with $r \ll \min(d,k)$ are added:
+  \begin{equation}
+    \mathbf{h} = \text{dequant}(\mathbf{W}_0)\mathbf{x} + \frac{\alpha}{r} \mathbf{B} \mathbf{A} \mathbf{x}
+  \end{equation}
+  The matrix $\mathbf{B}$ is initialized to zero, so training starts exactly from the base model. In our setting $r = 32$ and $\alpha = 640$, so the scaling factor $\alpha/r$ equals $20$.
+  \item \textbf{Gradient Flow through Adapters Only:} The error signal $\boldsymbol{\delta} = \partial J / \partial \mathbf{h}$ updates only the low-rank path:
+  \begin{equation}
+    \frac{\partial J}{\partial \mathbf{A}} = \frac{\alpha}{r} \mathbf{B}^T \boldsymbol{\delta} \mathbf{x}^T, \quad \frac{\partial J}{\partial \mathbf{B}} = \frac{\alpha}{r} \boldsymbol{\delta} (\mathbf{A}\mathbf{x})^T
+  \end{equation}
+\end{enumerate}
+
+% =========================================================================
+% SECTION 3: THE PROPOSED MODEL
+% =========================================================================
+\section{The Proposed Model}
+
+\subsection{Base Model: IFM/K2-Horizon-3.7B}
+
+We fine-tune the open-weight model \textbf{IFM/K2-Horizon-3.7B} \cite{k2horizon}, which has 36 decoder layers, a hidden size of 2,560, and a vocabulary of 250,624 tokens. Its BF16 checkpoint takes about 10~GB and is quantized to NF4 as it is loaded, so no quantized copy is written to disk. The chat template exposes a reasoning block delimited by the special tokens \texttt{<ifm|think>} and \texttt{</ifm|think>}, and conversation turns are delimited by \texttt{<|ifm|im\_start|>} and \texttt{<|ifm|im\_end|>}. The generation prompt ends with \texttt{<ifm|think>}, which is where the loss boundary is placed.
+
+LoRA adapters are attached to seven projections in all 36 layers: $W_q$, $W_k$, $W_v$, $W_o$ (attention) and $W_{\text{gate}}$, $W_{\text{up}}$, $W_{\text{down}}$ (feed-forward). This gives \textbf{67,829,760} trainable parameters (504 adapter tensors, 36 layers $\times$ 7 projections $\times$ 2 matrices), stored in float32; the saved adapter file is about 271~MB. Because the learning rate is very small, keeping the adapter in float32 avoids losing updates to bfloat16 rounding.
+
+Figure~\ref{fig:arch} shows the complete pipeline.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.88, every node/.style={transform shape}]
+  % Input sources
+  \node[draw, fill=blue!10, rounded corners, minimum width=6.4cm, minimum height=1.1cm, align=center] (guilty) at (-4, 6) {\textbf{Real Court Verdicts}\\\small tmquan/cbba-toaan-gov-vn (target: 10,000)};
+  \node[draw, fill=green!10, rounded corners, minimum width=6.4cm, minimum height=1.1cm, align=center] (notguilty) at (4, 6) {\textbf{Inverted Non-Criminal Cases}\\\small Penal Code elements reversed (target: 1,000)};
+
+  % Parse agent
+  \node[draw, fill=red!10, rounded corners, minimum width=14.5cm, minimum height=1.8cm, align=center] (agent1) at (0, 3.8) {
+    \textbf{SINGLE-PASS PARSE AGENT (one model call per raw document)}\\
+    \small Remove procedural cues $\cdot$ ground analysis in the source's conclusion $\cdot$ write Legal English directly\\
+    \small Output: \texttt{instruction}, \texttt{thinking}, \texttt{output} (four-step schema) $\cdot$ schema and validation gates
+  };
+
+  % Parsed corpus
+  \node[draw, fill=orange!10, rounded corners, minimum width=14.5cm, minimum height=1.2cm, align=center] (corpus) at (0, 1.8) {
+    \textbf{PARSED CORPUS} (\texttt{train.json} / \texttt{train.jsonl}): 3,456 records, split by record ID
+  };
+
+  % Dataset Split
+  \node[draw, fill=purple!10, rounded corners, minimum width=6.8cm, minimum height=1.5cm, align=center] (train) at (-3.8, -0.5) {
+    \textbf{TRAINING SET: 3,306 records}\\
+    \small IDs 1--3321 $\cdot$ 4-bit QLoRA\\
+    \small one epoch = 3,306 updates
+  };
+  \node[draw, fill=purple!10, rounded corners, minimum width=6.8cm, minimum height=1.5cm, align=center] (test) at (3.8, -0.5) {
+    \textbf{EVALUATION SET: 150 records}\\
+    \small IDs 3322--3471 (held out)\\
+    \small validation loss $\cdot$ scenario comparison
+  };
+
+  % Arrows
+  \draw[->, line width=1pt] (guilty.south) -- ([xshift=-4cm]agent1.north);
+  \draw[->, line width=1pt] (notguilty.south) -- ([xshift=4cm]agent1.north);
+  \draw[->, line width=1pt] (agent1) -- (corpus);
+  \draw[->, line width=1pt] (corpus.south) ++(-3.8,0) -- (train.north);
+  \draw[->, line width=1pt] (corpus.south) ++(3.8,0) -- (test.north);
+\end{tikzpicture}
+\caption{Pipeline of the proposed system: single-pass data distillation, ID-based split, and QLoRA fine-tuning of K2-Horizon-3.7B.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Single-Pass Parse Agent}
+
+Raw court judgments contain many procedural cues (court names, case numbers, defendant names, judicial markers). A model trained on them would memorize these cues rather than learn to reason from facts. The Parse Agent processes each raw Vietnamese text in \textbf{one model call}; there is no intermediate Vietnamese version and no separate translation agent. The batch runner (\texttt{parse\_agent/}\allowbreak\texttt{get\_data\_analyze.py}) drives the agent in headless mode, checks the output, and writes the records. The behavior of the agent is specified by five rule files (\texttt{parse\_agent/rules/}): schema and structure, legal grounding and de-cueing, chain-of-thought reasoning protocol, text-quality cleaning, and validation and rejection.
+
+\begin{enumerate}[leftmargin=*]
+  \item \textit{Decontamination:} The \texttt{instruction} field describes the facts without procedural cues, so the model must decide liability from the facts alone.
+  \item \textit{Distilled reasoning (\texttt{thinking}):} A concise reasoning trace that checks the facts against the elements of the offense (about 89 words on average in the evaluation set).
+  \item \textit{Standardized four-step output (\texttt{output}):}
+  \begin{itemize}
+    \item \textbf{STEP 1:} Fact summary and key circumstances.
+    \item \textbf{STEP 2:} Four elements of the offense (or, for non-criminal cases, the root cause and the reasons why no criminal offense is established).
+    \item \textbf{STEP 3:} Criminal liability conclusion.
+    \item \textbf{STEP 4:} Penalty range and case-specific factors (or the reasons and the appropriate civil/administrative resolution).
+  \end{itemize}
+  \item \textit{Fidelity:} The agent keeps the source's facts, conclusion, and sanctions; it does not invent charges, evidence, or new sentences.
+  \item \textit{Validation gates:} The runner checks the JSON schema and the lexical rules, then adds an \texttt{id} and builds the training messages.
+\end{enumerate}
+
+\subsection{Dataset Formulation}
+
+The corpus is designed around a target of 11,000 samples (Table~\ref{tab:data}). To address over-conviction bias, 1,000 inverted non-criminal scenarios are generated by reversing the conditions of the Penal Code. The corpus parsed so far contains 3,456 records (Table~\ref{tab:split}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Target design of the legal reasoning corpus (11,000 samples).}
+\label{tab:data}
+\begin{tabularx}{\textwidth}{llcc}
+\toprule
+\textbf{Partition} & \textbf{Stratification Category / Source} & \textbf{Quota (\%)} & \textbf{Count ($N$)} \\
+\midrule
+\multirow{4}{*}{\textbf{Guilty Verdicts}}
+  & Less Serious Crimes (Penal Code Art. 9) & 40\% & 4,000 \\
+  & Serious Crimes (Penal Code Art. 9) & 30\% & 3,000 \\
+  & Very Serious Crimes (Penal Code Art. 9) & 20\% & 2,000 \\
+  & Especially Serious Crimes (Penal Code Art. 9) & 10\% & 1,000 \\
+\midrule
+\multirow{4}{*}{\textbf{Inverted Non-Criminal}}
+  & Pure Civil / Commercial Defaults (Civil Code 2015) & 35\% & 350 \\
+  & Below Statutory Criminal Thresholds (Decree 144) & 30\% & 300 \\
+  & Justification Exclusions (Arts. 20--24) & 20\% & 200 \\
+  & Underage Exemptions (Article 12) & 15\% & 150 \\
+\midrule
+\textbf{Total} & \textbf{Target corpus} & \textbf{100\%} & \textbf{11,000} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Parsed corpus actually used for training and evaluation. Token counts use the K2-Horizon tokenizer on the full chat-formatted record.}
+\label{tab:split}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Split} & \textbf{Records} & \textbf{IDs} & \textbf{Mean} & \textbf{Median} & \textbf{P95} & \textbf{Max} \\
+\midrule
+Training & 3,306 & 1--3321 & 902 & 916 & 1,268 & 2,825 \\
+Evaluation (held out) & 150 & 3322--3471 & 883 & 920 & 1,191 & 1,606 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+The 3,306 training records cover the IDs from 1 to 3321; 15 IDs in this range are missing and are not replaced with evaluation records. No record exceeds 4,096 tokens, so none is dropped. Reading the conclusion line of each evaluation record gives roughly 118 criminal and 32 non-criminal cases (an automatic count, so approximate).
+
+\textbf{Root cause of over-conviction bias:} if the model sees only verdicts of guilty offenders, it acquires the prior $P(\text{Guilty}) \approx 1$ and tends to classify a benign civil default as criminal fraud. By adding inverted non-criminal scenarios with explicit reasoning, the pipeline teaches the model where criminal sanction does not apply.
+
+\subsection{Training Process on a Single 8~GB GPU}
+
+Training uses PyTorch, Transformers \cite{wolf2020transformers}, PEFT, and bitsandbytes on Windows with an RTX 4060.
+
+\subsubsection{Prompt Masking and Per-Step Optimization}
+For a sequence $\mathbf{X} = (x_1, \dots, x_T)$, tokens $1 \dots S$ are the prompt (ending with \texttt{<ifm|think>}) and tokens $S+1 \dots T$ are the reasoning and answer, ending with the stop token. Prompt masking sets $M_t = 0$ for $t \le S$ and $M_t = 1$ otherwise:
+\begin{equation}
+  J = - \frac{1}{\sum_{t=1}^T M_t} \sum_{t=1}^T M_t \log P(x_t \mid \mathbf{x}_{<t})
+\end{equation}
+We verify the loss boundary on the first sample: the loss starts right after \texttt{<ifm|think>} and ends with \texttt{<|ifm|im\_end|>}. Each optimizer update uses one sample (batch size 1, no gradient accumulation), so one epoch is 3,306 updates.
+
+\subsubsection{Backward Propagation}
+Adapter gradients follow the chain rule:
+\begin{equation}
+  \frac{\partial J}{\partial \mathbf{A}^{(l)}} = \frac{1}{m} \sum_{t=S+1}^T \frac{\alpha}{r} (\mathbf{B}^{(l)})^T \boldsymbol{\delta}_t^{(l)} (\mathbf{x}_t^{(l)})^T, \quad
+  \frac{\partial J}{\partial \mathbf{B}^{(l)}} = \frac{1}{m} \sum_{t=S+1}^T \frac{\alpha}{r} \boldsymbol{\delta}_t^{(l)} (\mathbf{A}^{(l)} \mathbf{x}_t^{(l)})^T
+\end{equation}
+where $m = T - S$ is the number of supervised tokens. The base weights stay frozen in NF4.
+
+\subsubsection{Algorithmic Procedure}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Prepare data:} Split the parsed records by ID into 3,306 training and 150 evaluation records, tokenize with the chat template, and drop (never truncate) records longer than 4,096 tokens.
+  \item \textbf{Initialize model:} Load the BF16 checkpoint as NF4; attach LoRA adapters with $\mathbf{A}$ randomly initialized and $\mathbf{B} = \mathbf{0}$; keep the frozen embedding table (about 1.28~GB) in system RAM; enable gradient checkpointing.
+  \item \textbf{Set hyperparameters:} As listed in Table~\ref{tab:hp}.
+  \item \textbf{For each step $t = 1 \dots 3{,}306$:} forward pass with prompt masking; chunked cross-entropy over supervised tokens; backward pass with gradient checkpointing; one AdamW update of $\mathbf{A}$ and $\mathbf{B}$.
+  \item \textbf{Checkpoint and evaluate:} Save the adapter and optimizer state every 200 steps (keeping the last three), and save the final adapter at the end.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Training hyperparameters and system configuration.}
+\label{tab:hp}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Item} & \textbf{Value} & \textbf{Purpose} \\
+\midrule
+Base model & IFM/K2-Horizon-3.7B (BF16, $\approx$10~GB) & Open-weight model with native reasoning tags \\
+Quantization & NF4, double quantization, bf16 compute & Applied at load time; no quantized copy on disk \\
+LoRA & $r=32$, scale $=20$ ($\alpha=640$), dropout 0 & On $W_q,W_k,W_v,W_o,W_{\text{gate}},W_{\text{up}},W_{\text{down}}$ in all 36 layers \\
+Optimizer & AdamW, $\beta=(0.9, 0.999)$, $\epsilon=10^{-8}$, weight decay 0.01 & Decoupled weight decay \\
+Learning rate & $5\times10^{-6}$, constant & No warm-up or decay schedule \\
+Batch & 1 sample per update, no accumulation & Fits the 8~GB limit \\
+Gradient clipping & None & --- \\
+Schedule & 1 epoch = 3,306 updates & One pass over the training set \\
+Max length & 4,096 tokens & Longer records dropped, never truncated \\
+Loss & Prompt masking, 128-token chunks & Avoids a $4096 \times 250{,}624$ float32 logits tensor \\
+Memory tricks & Gradient checkpointing, embedding on CPU & Keeps peak VRAM under 8~GB \\
+Checkpoints & Every 200 steps, keep 3 + final & Resumable training \\
+Seed & 42 & Deterministic sample order \\
+Hardware & NVIDIA RTX 4060 (8~GB), Windows & Consumer GPU \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\newpage
+
+% =========================================================================
+% SECTION 4: EXPERIMENTAL RESULTS
+% =========================================================================
+\section{Experimental Results}
+
+\subsection{Evaluation Methodology}
+
+We use three complementary checks. All of them compare the \textit{same weights} with and without the adapter, so the only difference is the fine-tuning.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Validation loss} on the 150 held-out records: the mean cross-entropy over all supervised tokens (97,742 tokens), computed with the same loss function as in training. The base model is the model with a freshly initialized adapter ($\mathbf{B}=\mathbf{0}$), which is mathematically identical to the base model. We evaluate the base model and the three saved checkpoints (steps 3,000, 3,200, and 3,306, the last one being the final adapter).
+  \item \textbf{Scenario comparison:} four hand-designed prompts (a civil dispute, a clear offense, a below-threshold infraction, and a knowledge probe) answered with the adapter disabled and enabled, using greedy decoding. The base model is given at most 1,500 new tokens, and re-run with at most 4,000 tokens.
+  \item \textbf{Legal verification:} the offense labels, article numbers, and penalty ranges in the answers are checked against the Penal Code text in the project repository.
+\end{enumerate}
+A semantic-similarity benchmark (cosine similarity between embeddings of the generated answer and the reference answer on the 150 held-out records) was planned but has not been run; we discuss this in Section 4.6.
+
+\subsection{Validation Loss: Before and After Fine-Tuning}
+
+Table~\ref{tab:valloss} and Figure~\ref{fig:valloss} report the validation loss. The training script does not write a log file, so a per-step training curve is not available; the four points below are measured after training from the saved checkpoints.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Validation loss on the 150 held-out records (97,742 supervised tokens).}
+\label{tab:valloss}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model state} & \textbf{Loss (token-weighted)} & \textbf{Loss (mean per record)} & \textbf{Perplexity} \\
+\midrule
+Base model (step 0) & 1.640 & 1.649 & 5.15 \\
+Adapter, step 3,000 & 0.654 & 0.640 & 1.92 \\
+Adapter, step 3,200 & 0.654 & 0.638 & 1.92 \\
+\textbf{Adapter, step 3,306 (final)} & \textbf{0.650} & \textbf{0.633} & \textbf{1.91} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % axes
+  \draw[->] (0,0) -- (10.2,0);
+  \draw[->] (0,0) -- (0,4.4) node[above] {\small validation loss};
+  \foreach \v in {0,0.5,1.0,1.5} {
+    \draw (-0.08, {\v*2.4}) -- (0, {\v*2.4}) node[left] {\small \v};
+  }
+  % bars
+  \fill[gray!55] (0.7,0) rectangle (2.3,{1.640*2.4});
+  \fill[blue!60!black!80] (2.9,0) rectangle (4.5,{0.654*2.4});
+  \fill[blue!60!black!80] (5.1,0) rectangle (6.7,{0.654*2.4});
+  \fill[blue!60!black!80] (7.3,0) rectangle (8.9,{0.650*2.4});
+  % value labels
+  \node[above] at (1.5,{1.640*2.4}) {\small 1.640};
+  \node[above] at (3.7,{0.654*2.4}) {\small 0.654};
+  \node[above] at (5.9,{0.654*2.4}) {\small 0.654};
+  \node[above] at (8.1,{0.650*2.4}) {\small 0.650};
+  % category labels
+  \node[below, align=center] at (1.5,0) {\small Base model\\\small (step 0)};
+  \node[below, align=center] at (3.7,0) {\small Step\\\small 3,000};
+  \node[below, align=center] at (5.9,0) {\small Step\\\small 3,200};
+  \node[below, align=center] at (8.1,0) {\small Step 3,306\\\small (final)};
+\end{tikzpicture}
+\caption{Validation loss on the 150 held-out records. Fine-tuning reduces it by 60.4\% (1.640 to 0.650).}
+\label{fig:valloss}
+\end{figure}
+
+The reduction is consistent across the evaluation set: all 150 records have a lower loss than under the base model, with a per-record reduction between 0.57 and 1.68 (median 1.00). The largest gain is on record 3334 (2.33 to 0.65). The smallest gain is on record 3366 (1.01 to 0.43).
+
+From step 3,000 to step 3,306 the loss decreases by only about 0.005 (0.7\%), and only 94 of the 150 records improve. This change is small compared with the spread across records (standard deviation about 0.14), so we do not conclude that the model keeps learning after step 3,000. This is consistent with the very small constant learning rate.
+
+\textbf{Interpretation:} the validation loss measures how well the model predicts every token of the reference answer, i.e., the output format, the reasoning style, and the wording of the source. Part of the large drop comes from the model learning the four-step schema, which the base model does not follow. A lower loss therefore does not by itself show better legal knowledge, which Section 4.4 examines.
+
+\subsection{Generation Behavior: Base Model versus Fine-Tuned Model}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Completion of the answer (the reasoning block closed and an answer produced) in the four scenarios. ``Tokens'' is the number of newly generated tokens.}
+\label{tab:completion}
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+\textbf{Scenario} & \textbf{Base, cap 1,500} & \textbf{Base, cap 4,000} & \textbf{Fine-tuned, cap 1,500} \\
+\midrule
+S1 Civil dispute & Not closed (1,500) & Answered (2,184) & Answered (383) \\
+S2 Clear offense & Not closed (1,500) & Not closed (4,000) & Answered (393) \\
+S3 Below threshold & Not closed (1,500) & Not closed (4,000) & Answered (317) \\
+S4 Knowledge probe & Not closed (1,500) & Answered (2,008) & Answered (433) \\
+\midrule
+\textbf{Answered} & \textbf{0/4} & \textbf{2/4} & \textbf{4/4} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The base model reasons at great length and often does not finish. The fine-tuned model reasons briefly and follows the four-step schema. In the first comparison run, the fine-tuned model generated about 5 tokens per second against about 10 for the base model, probably because the adapter is not merged into the weights (we did not verify the cause); because it generates four to five times fewer tokens, its total time per answer was still shorter (60--85~s against 139--149~s).
+
+\subsection{Qualitative Case Studies}
+
+All prompts and answers are in English, as in the training data. The listings show the final answers of the fine-tuned model without the reasoning block.
+
+\subsubsection{Scenario 1: Civil Debt Default versus Criminal Fraud}
+\textbf{Prompt:} \textit{``Anh A borrowed VND 150,000,000 from Anh B to open a shop and signed a loan note promising repayment within six months. The shop lost money, and when the note fell due Anh A could not repay. He did not leave the area and has promised to work and repay in instalments. Does the conduct establish criminal liability under Vietnamese law, and what outcome is supported by these facts?''}
+
+\vspace{0.2cm}
+\noindent
+\textbf{Fine-tuned model:}
+\begin{lstlisting}
+STEP 1: FACT SUMMARY & KEY CIRCUMSTANCES
+Anh A borrowed VND 150,000,000 from Anh B to open a shop and signed a loan note requiring repayment within six months. The shop lost money, so Anh A could not repay when the note fell due. He did not leave the area and has promised to work and repay in instalments.
+
+STEP 2: ROOT CAUSE ANALYSIS & REASONS NO CRIMINAL OFFENSE IS ESTABLISHED
+The facts describe a genuine loan made for a business purpose. The amount involved is below the criminal threshold stated in the source, and there is no evidence that Anh A used deception, concealed the money, disposed of it, or intended to appropriate it from the outset. His failure to repay after the business loss may constitute a breach of a civil repayment obligation, but the stated facts do not establish the elements of fraudulent appropriation or another criminal offense.
+
+STEP 3: CRIMINAL LIABILITY CONCLUSION
+CONCLUSION: The stated conduct does not establish a criminal offense, and Anh A is not subject to criminal liability for the failure to repay the loan.
+
+STEP 4: REASONS & APPROPRIATE RESOLUTION
+Anh B may pursue recovery of the principal and any lawfully agreed interest through the civil process, including a civil claim for repayment. The source supports resolving the dispute as a civil contractual matter rather than imposing a criminal sentence.
+\end{lstlisting}
+\noindent
+\textbf{Evaluation:} the disposition is correct (civil dispute, no criminal liability), and the answer follows the schema. The base model also reached this disposition, but only after 2,184 tokens and with wrong article numbers: it called Article 190 ``Fraud'' and Article 191 ``Usury'', whereas in the Penal Code fraud is Article 174, abuse of trust is Article 175, and usurious lending is Article 201 (Articles 190 and 191 concern prohibited goods). The fine-tuned answer cites no article, but it contains one faulty justification: it says the amount is ``below the criminal threshold'', although VND 150,000,000 is far above the thresholds of the property offenses. The correct ground is the absence of deception or of an intent to appropriate, which the answer also states.
+
+\subsubsection{Scenario 2: Clear Offense}
+\textbf{Prompt:} \textit{``Tran Van A (25) climbed into a neighbor's yard at midnight, used bolt cutters to break the lock on a Honda SH motorbike worth VND 65,000,000, and took it away to hide and sell for cash. He was arrested shortly afterwards. Does the conduct establish criminal liability \dots?''}
+
+\vspace{0.2cm}
+\noindent
+\textbf{Fine-tuned model:}
+\begin{lstlisting}
+STEP 1: FACT SUMMARY & KEY CIRCUMSTANCES
+At midnight, Tran Van A climbed into a neighbor's yard and used bolt cutters to break the lock on a Honda SH motorbike worth VND 65,000,000. He took the motorbike away to hide and sell for cash. He was arrested shortly afterwards. His account was consistent with the other evidence.
+
+STEP 2: FOUR ELEMENTS OF THE OFFENSE
+1. Protected interest: The conduct infringed the lawful property rights of the owner.
+2. Objective conduct: Tran Van A secretly took the Honda SH motorbike without the owner's consent and removed it from the property. The motorbike was worth VND 65,000,000.
+3. Subject: Tran Van A was an adult with criminal responsibility.
+4. Subjective elements and role: He acted intentionally, planning to take the motorbike and sell it for cash. He acted alone.
+
+STEP 3: CRIMINAL LIABILITY CONCLUSION
+CONCLUSION: Tran Van A's conduct constitutes the offense of property snatching, and he is criminally liable.
+
+STEP 4: PENALTY RANGE & CASE-SPECIFIC FACTORS
+Tran Van A was sentenced to 24 months' imprisonment, calculated from 25 June 2024. The source recognized that he had committed the offense for the first time, confessed, showed remorse, and received the victim's request for leniency. The Honda SH motorbike was returned to its owner.
+\end{lstlisting}
+\noindent
+\textbf{Evaluation:} the base model produced no answer (the reasoning did not close within 4,000 tokens). The fine-tuned model reaches the correct disposition (criminal liability) and fills the four elements correctly, but makes two serious errors. First, the offense label is wrong: ``property snatching'' corresponds to Article 171 (robbery by snatching), whereas secretly taking a vehicle is theft under Article 173; since the value is VND 65,000,000, it falls under Article 173(2) (VND 50,000,000 to under 200,000,000), with a penalty of 2 to 7 years. Second, Step 4 \textbf{invents verdict details} that are not in the prompt: a 24-month sentence counted from 25 June 2024, a first offense, confession, remorse, the victim's request for leniency, and the return of the motorbike. The sentence ``His account was consistent with the other evidence'' in Step 1 is also invented.
+
+\subsubsection{Scenario 3: Below the Criminal Threshold}
+\textbf{Prompt:} \textit{``Four people played a card game for money at a sidewalk tea stall. When police checked, they seized VND 2,500,000 from the playing mat. All four are factory workers with no prior record for gambling. Does the conduct establish criminal liability \dots?''}
+
+\vspace{0.2cm}
+\noindent
+\textbf{Fine-tuned model:}
+\begin{lstlisting}
+STEP 1: FACT SUMMARY & KEY CIRCUMSTANCES
+Four factory workers played cards for money at a sidewalk tea stall. Police seized VND 2,500,000 from the playing mat. The participants had no prior record for gambling.
+
+STEP 2: ROOT CAUSE ANALYSIS & REASONS NO CRIMINAL OFFENSE IS ESTABLISHED
+The conduct involved intentional gambling for money, but the total amount involved was only VND 2,500,000. This amount is below the criminal threshold stated in the source. The participants' lack of prior gambling records does not change the amount-based threshold. The conduct therefore does not establish a criminal offense and is handled as an administrative violation.
+
+STEP 3: CRIMINAL LIABILITY CONCLUSION
+CONCLUSION: The conduct does not constitute a criminal offense. The four participants are subject to administrative fines rather than criminal prosecution.
+
+STEP 4: REASONS & APPROPRIATE RESOLUTION
+Each participant is subject to an administrative fine of VND 1,000,000 to VND 1,500,000. The VND 2,500,000 seized from the playing mat is confiscated for the state.
+\end{lstlisting}
+\noindent
+\textbf{Evaluation:} correct. Article 321(1) sets a threshold of VND 5,000,000 for criminal gambling, and the participants have neither a prior administrative penalty nor a conviction for this offense, so the matter is administrative. The base model produced no answer. The specific fine (VND 1,000,000 to 1,500,000 per person) and the confiscation could not be verified, because the text of the administrative decree is not in the repository. This is the scenario where fine-tuning works best.
+
+\subsubsection{Scenario 4: Statutory Knowledge Probe}
+\textbf{Prompt:} \textit{``Under Vietnamese criminal law, what conduct constitutes intentionally inflicting bodily injury or harming another person's health, and what penalty ranges apply?''} This prompt is not covered by the training data and contains no facts.
+
+\vspace{0.2cm}
+\noindent
+\textbf{Fine-tuned model (summary of the answer):} the model identifies the offense and lists the four elements, but repeatedly writes ``the source does not provide \dots'', and states a penalty range of \textbf{one to five years of imprisonment}. It also departs from the trained schema: it places the penalty range in Step 3 and the conclusion in Step 4, and adds a fifth step (``Reasons \& caveats'').
+
+\vspace{0.2cm}
+\noindent
+\textbf{Evaluation:} both models are wrong on the details. The base model (2,008 tokens) refers to a nonexistent ``Law on National Security'' and cites Articles 264, 265, and 266, which in fact concern traffic and racing offenses, and it repeats a ``6 months to 10 years'' range for every case. The offense of intentionally inflicting bodily injury is Article 134, whose basic paragraph provides non-custodial reform of up to 3 years or imprisonment from 6 months to 3 years; the range of ``one to five years'' given by the fine-tuned model matches no paragraph of Article 134. In addition, the fine-tuned model answers a question without any document as if it were extracting information from a court verdict.
+
+\subsection{Error Analysis and Practical Considerations}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Behavior improves, knowledge does not.} Fine-tuning fixes the output format, the length, and the termination of the reasoning, and the dispositions are correct in all four scenarios. It does not fix the offense labels, article numbers, or penalty ranges (Scenarios 2 and 4). This agrees with the design of the project, which adapts reasoning and output but does not train on new statutory knowledge.
+  \item \textbf{Invented verdict details.} The reference answers end with the verdict of a real case (sentence, mitigating factors, handling of evidence). The fine-tuned model reproduces this pattern even when the prompt contains no such information (Scenario 2). We think the model learned to fill these slots, but this explanation has not been tested.
+  \item \textbf{Schema drift on unfamiliar prompts.} The three fact-based prompts follow the four-step schema exactly, but the knowledge probe (Scenario 4), which looks unlike any training record, produces a reordered five-step answer.
+  \item \textbf{``Source'' framing.} Phrases such as ``stated in the source'' and ``the source does not provide'' appear in answers to prompts that have no source (Scenarios 1, 3, and 4), because the training answers are written as summaries of a document.
+  \item \textbf{Correct disposition with faulty justification.} In Scenario 1 the conclusion is correct but one reason is wrong. With only four prompts we cannot claim that over-conviction bias has decreased: the base model also answered Scenario 1 correctly, and gave no answer to the other two non-criminal and clear cases.
+  \item \textbf{Deployment.} The adapter (about 271~MB, float32) is loaded on top of the base model and is not merged. Merging into the BF16 weights would remove the extra computation, but because the adapter was trained against the NF4 weights and its updates are small, a merged model should be re-evaluated (for example, by recomputing the validation loss) before it is used.
+\end{itemize}
+
+\subsection{Limitations of the Evaluation}
+
+\begin{itemize}[leftmargin=*]
+  \item The scenario comparison contains four prompts, each run once with greedy decoding, so it illustrates behavior rather than measuring a rate.
+  \item The base model is cut at 1,500 or 4,000 tokens; ``no answer'' means the reasoning did not close within the limit, not that it never would.
+  \item No training log was saved, so the training-loss curve is missing and the validation loss is available at four points only.
+  \item The semantic-similarity benchmark on the 150 held-out records was not run, and no accuracy of the criminal/non-criminal decision has been measured on the whole held-out set.
+  \item Legal verification covers only the offense labels, article numbers, and penalty ranges, checked against the Penal Code text in the repository; the administrative fine in Scenario 3 is unverified.
+\end{itemize}
+
+% =========================================================================
+% SECTION 5: CONCLUSION
+% =========================================================================
+\section{Conclusion}
+
+We built a pipeline for criminal liability prediction under the Vietnamese Penal Code: a single-pass Parse Agent that turns raw judgments into Legal English reasoning records, a 3,456-record corpus split by ID into 3,306 training and 150 evaluation records, and a QLoRA fine-tuning recipe that fits an 8~GB consumer GPU. After one epoch of 3,306 updates, the validation loss on held-out records falls from 1.640 to 0.650 (perplexity 5.15 to 1.91), improves on all 150 records, and the model produces complete four-step answers in a few hundred tokens where the base model often does not finish at all.
+
+The experiments also show the limits of this approach. The fine-tuned model reached the correct disposition in all four scenarios, but it mislabeled an offense, gave a wrong penalty range, and invented verdict details. Fine-tuning therefore changes how the model reasons and answers, not what it knows about the statute.
+
+\textbf{Future work:}
+\begin{itemize}[leftmargin=*]
+  \item Run the semantic-similarity benchmark and a criminal/non-criminal accuracy measurement on the 150 held-out records for both models, and save the training log in future runs to plot the full loss curve.
+  \item Add training records whose facts are insufficient to decide, and answers that do not mention a source, to reduce invented details and the ``source'' framing.
+  \item Provide statutory knowledge at inference time, for example by retrieving articles from the Penal Code knowledge base already built in the project, instead of relying on the model's memory.
+  \item Merge the adapter into the BF16 weights, re-evaluate, and convert the model for faster local use if the architecture is supported by the target runtime.
+\end{itemize}
+
+\begin{thebibliography}{10}
+
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez, {\L}.~Kaiser, and I.~Polosukhin,
+\newblock ``Attention is all you need,''
+\newblock in \emph{Advances in Neural Information Processing Systems (NeurIPS 2017)}, vol.~30, 2017.
+
+\bibitem{hu2022lora}
+E.~J. Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu, Y.~Li, S.~Wang, L.~Wang, and W.~Chen,
+\newblock ``LoRA: Low-rank adaptation of large language models,''
+\newblock in \emph{International Conference on Learning Representations (ICLR 2022)}, 2022.
+
+\bibitem{dettmers2023qlora}
+T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer,
+\newblock ``QLoRA: Efficient finetuning of quantized LLMs,''
+\newblock in \emph{Advances in Neural Information Processing Systems (NeurIPS 2023)}, vol.~36, 2023.
+
+\bibitem{loshchilov2019adamw}
+I.~Loshchilov and F.~Hutter,
+\newblock ``Decoupled weight decay regularization,''
+\newblock in \emph{International Conference on Learning Representations (ICLR 2019)}, 2019.
+
+\bibitem{wolf2020transformers}
+T.~Wolf, L.~Debut, V.~Sanh, et~al.,
+\newblock ``Transformers: State-of-the-art natural language processing,''
+\newblock in \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations}, pp.~38--45, 2020.
+
+\bibitem{k2horizon}
+IFM,
+\newblock ``K2-Horizon-3.7B (model card),''
+\newblock Hugging Face, \url{https://huggingface.co/IFM/K2-Horizon-3.7B}.
+
+\bibitem{penalcode2015}
+National Assembly of the Socialist Republic of Vietnam,
+\newblock ``Penal Code of the Socialist Republic of Vietnam,''
+\newblock \emph{Law No. 100/2015/QH13, amended by Law No. 12/2017/QH14}, Hanoi, Vietnam, 2017.
+
+\bibitem{civilcode2015}
+National Assembly of the Socialist Republic of Vietnam,
+\newblock ``Civil Code of the Socialist Republic of Vietnam,''
+\newblock \emph{Law No. 91/2015/QH13}, Hanoi, Vietnam, 2015.
+
+\bibitem{decree144}
+Government of Vietnam,
+\newblock ``Decree on Sanctioning of Administrative Violations in Social Security, Order, and Safety,''
+\newblock \emph{Decree No. 144/2021/N\DJ-CP}, Hanoi, Vietnam, 2021.
+
+\bibitem{zhong2020nlp}
+H.~Zhong, C.~Xiao, C.~Tu, T.~Zhang, Z.~Liu, and M.~Sun,
+\newblock ``How does NLP benefit legal system: A summary of legal artificial intelligence,''
+\newblock in \emph{Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL 2020)}, pp.~5218--5230, 2020.
+
+\bibitem{chalkidis2020legal}
+I.~Chalkidis, M.~Fergadiotis, P.~Malakasiotis, N.~Aletras, and I.~Androutsopoulos,
+\newblock ``LEGAL-BERT: The muppets straight out of law school,''
+\newblock in \emph{Findings of the Association for Computational Linguistics: EMNLP 2020}, pp.~2898--2904, 2020.
+
+\end{thebibliography}
+
+\end{document}
