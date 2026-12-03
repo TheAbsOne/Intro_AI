@@ -133,7 +133,7 @@
   {\normalsize Đặng Minh Tiến, Phạm Tiến Thịnh, Phạm Thái Sơn, Nguyễn Trọng Khôi, Hoàng Anh Tú}\\[0.2cm]
   {\small \textit{School of Information and Communication Technology,}}\\
   {\small \textit{Hanoi University of Science and Technology,}}\\
-  {\small \textit{No1. Dai Co Viet st., Hanoi, Vietnam}}\\[0.4cm]
+  {\small \textit{No.~1 Dai Co Viet Street, Hanoi, Vietnam}}\\[0.4cm]
 \end{center}
 
 \begin{quote}
@@ -146,7 +146,7 @@ On the 150 held-out records, the token-averaged validation loss falls from \text
 
 \vspace{0.2cm}
 \noindent
-\textbf{Keywords:} legal artificial intelligence, chain-of-thought distillation, vietnamese penal code, crime qualification, parameter-efficient fine-tuning, qlora, low-rank adapter, k2-horizon.
+\textbf{Keywords:} legal artificial intelligence, chain-of-thought distillation, Vietnamese Penal Code, crime qualification, parameter-efficient fine-tuning, QLoRA, low-rank adapter, K2-Horizon.
 \end{quote}
 
 \vspace{0.3cm}
@@ -154,7 +154,7 @@ On the 150 held-out records, the token-averaged validation loss falls from \text
 % =========================================================================
 % SECTION 1: INTRODUCTION
 % =========================================================================
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
 Automated legal reasoning and judicial decision support have become important topics in artificial intelligence \cite{zhong2020nlp,chalkidis2020legal}. Applying them to criminal law is harder than standard text classification, because the answer must follow a structured legal syllogism rather than a surface pattern.
 
@@ -166,7 +166,7 @@ Under the civil law tradition of the Vietnamese Penal Code \cite{penalcode2015},
   \item \textbf{Sub-Threshold and Justification Exclusions:} Recognizing that conduct below a statutory threshold is an administrative violation (for example, Decree No. 144/2021/N\DJ-CP \cite{decree144}), and that acts under legitimate defense (Article 22), urgent necessity (Article 23), or by persons under the age of criminal responsibility (Article 12) are exempt.
 \end{enumerate}
 
-\newpage
+%\newpage  % removed: left a half-empty page
 
 A model trained naively on court records inherits a strong bias. Because published verdicts document almost exclusively convictions, the model learns that nearly every narrative is a crime. We call this \textbf{Over-Conviction Bias}.
 
@@ -180,16 +180,16 @@ Our contributions are:
   \item \textbf{Before/After Evaluation:} Validation loss on 150 held-out records, a side-by-side comparison of the base model and the fine-tuned model on four scenarios using the same weights, and an error analysis checked against the text of the Penal Code.
 \end{itemize}
 
-The rest of the report is organized as follows: Section 2 reviews the theoretical foundations; Section 3 describes the proposed pipeline and training setup; Section 4 presents the experimental results and error analysis; Section 5 concludes and lists future work.
+The rest of the report is organized as follows: Section~\ref{sec:background} reviews the theoretical foundations; Section~\ref{sec:method} describes the proposed pipeline and training setup; Section~\ref{sec:results} presents the experimental results and error analysis; Section~\ref{sec:conclusion} concludes and lists future work.
 
 \newpage
 
 % =========================================================================
 % SECTION 2: LITERATURE REVIEW
 % =========================================================================
-\section{Literature Review}
+\section{Theoretical Background}\label{sec:background}
 
-\subsection{Knowledge Math}
+\subsection{Mathematical Background}
 
 \subsubsection{Matrix and Norm}
 \textbf{Definition:} A vector $\mathbf{x} = [x_1, x_2, \dots, x_n]$ is a row vector, and $\mathbf{x} = [x_1, x_2, \dots, x_n]^T$ is a column vector. Likewise, $\mathbf{X} = [\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_n]$ places the vectors $\mathbf{x}_j$ next to each other from left to right, while $\mathbf{X} = [\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_n]^T$ places them above each other from top to bottom.
@@ -210,7 +210,7 @@ In neural language modeling, input tokens are mapped to an embedding matrix $\ma
 \end{equation}
 
 \subsubsection{Derivative of a Function with Multiple Variables}
-For a vector-valued function $\mathbf{h}(\mathbf{x}): \mathbb{R}^k \rightarrow \mathbb{R}^n$, the first derivative (Jacobian) is
+For a vector-valued function $\mathbf{h}(\mathbf{x}): \mathbb{R}^k \rightarrow \mathbb{R}^n$, the gradient (the transpose of the Jacobian, i.e.\ denominator layout) is
 \begin{equation}
   \nabla \mathbf{h}(\mathbf{x}) \triangleq \begin{bmatrix}
     \frac{\partial h_1(\mathbf{x})}{\partial x_1} & \frac{\partial h_2(\mathbf{x})}{\partial x_1} & \cdots & \frac{\partial h_n(\mathbf{x})}{\partial x_1} \\
@@ -232,16 +232,16 @@ For a vector-valued function $\mathbf{h}(\mathbf{x}): \mathbb{R}^k \rightarrow \
   \nabla_{\mathbf{X}} g(\mathbf{f}(\mathbf{X})) = \nabla_{\mathbf{X}} \mathbf{f}^T \nabla_{\mathbf{f}} g
 \end{equation}
 
-\newpage
+%\newpage  % removed: left a half-empty page
 
 \subsubsection{Scaled Dot-Product Attention Mechanism}
 The core operation of a transformer \cite{vaswani2017attention} is scaled dot-product attention. With queries $\mathbf{Q} = \mathbf{X}\mathbf{W}_Q$, keys $\mathbf{K} = \mathbf{X}\mathbf{W}_K$, and values $\mathbf{V} = \mathbf{X}\mathbf{W}_V$:
 \begin{equation}
   \text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{softmax}\left( \frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}} + \mathbf{M} \right)\mathbf{V}
 \end{equation}
-where $\mathbf{M}$ is the causal mask enforcing autoregressive consistency, and the softmax acts row-wise:
+where $\mathbf{M}$ is the causal mask enforcing autoregressive consistency, and the softmax acts row-wise over the $m$ key positions:
 \begin{equation}
-  \text{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{d_k} e^{z_j}}
+  \text{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{m} e^{z_j}}
 \end{equation}
 
 \subsection{Autoregressive Language Modeling}
@@ -258,7 +258,7 @@ In instruction fine-tuning with prompt masking, prompt tokens $1 \dots S$ receiv
 \begin{equation}
   J(\Theta) = - \frac{1}{T - S} \sum_{t=S+1}^T \log P(x_t \mid \mathbf{x}_{<t}; \Theta)
 \end{equation}
-The same quantity, averaged over all supervised tokens of the evaluation set, is the \textit{validation loss} reported in Section 4, and its exponential is the perplexity.
+The same quantity, averaged over all supervised tokens of the evaluation set, is the \textit{validation loss} reported in Section~\ref{sec:results}, and its exponential is the perplexity.
 
 Parameters are updated with AdamW \cite{loshchilov2019adamw}:
 \begin{align}
@@ -272,7 +272,7 @@ with $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$, decoupled weight 
 \subsubsection{Cross-Entropy over a Large Vocabulary}
 The vocabulary of K2-Horizon has 250,624 tokens. Computing logits for every position of a 4,096-token sequence in float32 would take about 4~GB. Because the loss is needed only at supervised positions, we run the transformer body, keep the hidden states at positions that carry a label, and compute the output projection and cross-entropy in small checkpointed chunks (128 tokens per chunk), which keeps the memory use bounded.
 
-\newpage
+%\newpage  % removed: left a half-empty page
 
 \subsection{Parameter-Efficient Fine-Tuning: QLoRA}
 
@@ -293,7 +293,7 @@ Full fine-tuning of a multi-billion-parameter model needs not only the weights b
 % =========================================================================
 % SECTION 3: THE PROPOSED MODEL
 % =========================================================================
-\section{The Proposed Model}
+\section{The Proposed Model}\label{sec:method}
 
 \subsection{Base Model: IFM/K2-Horizon-3.7B}
 
@@ -370,7 +370,7 @@ The corpus is designed around a target of 11,000 samples (Table~\ref{tab:data}).
 \begin{table}[htbp]
 \centering
 \small
-\caption{Target design of the legal reasoning corpus (11,000 samples).}
+\caption{Target design of the legal reasoning corpus (11,000 samples). Quotas are percentages within each partition.}
 \label{tab:data}
 \begin{tabularx}{\textwidth}{llcc}
 \toprule
@@ -427,10 +427,10 @@ We verify the loss boundary on the first sample: the loss starts right after \te
 \subsubsection{Backward Propagation}
 Adapter gradients follow the chain rule:
 \begin{equation}
-  \frac{\partial J}{\partial \mathbf{A}^{(l)}} = \frac{1}{m} \sum_{t=S+1}^T \frac{\alpha}{r} (\mathbf{B}^{(l)})^T \boldsymbol{\delta}_t^{(l)} (\mathbf{x}_t^{(l)})^T, \quad
-  \frac{\partial J}{\partial \mathbf{B}^{(l)}} = \frac{1}{m} \sum_{t=S+1}^T \frac{\alpha}{r} \boldsymbol{\delta}_t^{(l)} (\mathbf{A}^{(l)} \mathbf{x}_t^{(l)})^T
+  \frac{\partial J}{\partial \mathbf{A}^{(l)}} = \frac{1}{T-S} \sum_{t=S+1}^T \frac{\alpha}{r} (\mathbf{B}^{(l)})^T \boldsymbol{\delta}_t^{(l)} (\mathbf{x}_t^{(l)})^T, \quad
+  \frac{\partial J}{\partial \mathbf{B}^{(l)}} = \frac{1}{T-S} \sum_{t=S+1}^T \frac{\alpha}{r} \boldsymbol{\delta}_t^{(l)} (\mathbf{A}^{(l)} \mathbf{x}_t^{(l)})^T
 \end{equation}
-where $m = T - S$ is the number of supervised tokens. The base weights stay frozen in NF4.
+where $T-S$ is the number of supervised tokens and $\boldsymbol{\delta}_t^{(l)} = \partial \ell_t / \partial \mathbf{h}_t^{(l)}$ is the error signal of the per-token loss $\ell_t = -\log P(x_t \mid \mathbf{x}_{<t})$ at layer $l$. The base weights stay frozen in NF4.
 
 \subsubsection{Algorithmic Procedure}
 \begin{enumerate}[leftmargin=*]
@@ -473,7 +473,7 @@ Hardware & NVIDIA RTX 4060 (8~GB), Windows & Consumer GPU \\
 % =========================================================================
 % SECTION 4: EXPERIMENTAL RESULTS
 % =========================================================================
-\section{Experimental Results}
+\section{Experimental Results}\label{sec:results}
 
 \subsection{Evaluation Methodology}
 
@@ -481,9 +481,9 @@ We use three complementary checks. All of them compare the \textit{same weights}
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Validation loss} on the 150 held-out records: the mean cross-entropy over all supervised tokens (97,742 tokens), computed with the same loss function as in training. The base model is the model with a freshly initialized adapter ($\mathbf{B}=\mathbf{0}$), which is mathematically identical to the base model. We evaluate the base model and the three saved checkpoints (steps 3,000, 3,200, and 3,306, the last one being the final adapter).
   \item \textbf{Scenario comparison:} four hand-designed prompts (a civil dispute, a clear offense, a below-threshold infraction, and a knowledge probe) answered with the adapter disabled and enabled, using greedy decoding. The base model is given at most 1,500 new tokens, and re-run with at most 4,000 tokens.
-  \item \textbf{Legal verification:} the offense labels, article numbers, and penalty ranges in the answers are checked against the Penal Code text in the project repository.
+  \item \textbf{Legal verification:} the offense labels, article numbers, and penalty ranges in the answers are checked against the Penal Code text in the project repository (the 2015 Code as amended in 2017; later amendments by Law No.~59/2024/QH15 and Law No.~86/2025/QH15 are not reflected).
 \end{enumerate}
-A semantic-similarity benchmark (cosine similarity between embeddings of the generated answer and the reference answer on the 150 held-out records) was planned but has not been run; we discuss this in Section 4.6.
+A semantic-similarity benchmark (cosine similarity between embeddings of the generated answer and the reference answer on the 150 held-out records) was planned but has not been run; we discuss this in Section~\ref{sec:limits}.
 
 \subsection{Validation Loss: Before and After Fine-Tuning}
 
@@ -539,7 +539,7 @@ The reduction is consistent across the evaluation set: all 150 records have a lo
 
 From step 3,000 to step 3,306 the loss decreases by only about 0.005 (0.7\%), and only 94 of the 150 records improve. This change is small compared with the spread across records (standard deviation about 0.14), so we do not conclude that the model keeps learning after step 3,000. This is consistent with the very small constant learning rate.
 
-\textbf{Interpretation:} the validation loss measures how well the model predicts every token of the reference answer, i.e., the output format, the reasoning style, and the wording of the source. Part of the large drop comes from the model learning the four-step schema, which the base model does not follow. A lower loss therefore does not by itself show better legal knowledge, which Section 4.4 examines.
+\textbf{Interpretation:} the validation loss measures how well the model predicts every token of the reference answer, i.e., the output format, the reasoning style, and the wording of the source. Part of the large drop comes from the model learning the four-step schema, which the base model does not follow. A lower loss therefore does not by itself show better legal knowledge, which Section~\ref{sec:cases} examines.
 
 \subsection{Generation Behavior: Base Model versus Fine-Tuned Model}
 
@@ -564,7 +564,7 @@ S4 Knowledge probe & Not closed (1,500) & Answered (2,008) & Answered (433) \\
 
 The base model reasons at great length and often does not finish. The fine-tuned model reasons briefly and follows the four-step schema. In the first comparison run, the fine-tuned model generated about 5 tokens per second against about 10 for the base model, probably because the adapter is not merged into the weights (we did not verify the cause); because it generates four to five times fewer tokens, its total time per answer was still shorter (60--85~s against 139--149~s).
 
-\subsection{Qualitative Case Studies}
+\subsection{Qualitative Case Studies}\label{sec:cases}
 
 All prompts and answers are in English, as in the training data. The listings show the final answers of the fine-tuned model without the reasoning block.
 
@@ -659,7 +659,7 @@ Each participant is subject to an administrative fine of VND 1,000,000 to VND 1,
   \item \textbf{Deployment.} The adapter (about 271~MB, float32) is loaded on top of the base model and is not merged. Merging into the BF16 weights would remove the extra computation, but because the adapter was trained against the NF4 weights and its updates are small, a merged model should be re-evaluated (for example, by recomputing the validation loss) before it is used.
 \end{itemize}
 
-\subsection{Limitations of the Evaluation}
+\subsection{Limitations of the Evaluation}\label{sec:limits}
 
 \begin{itemize}[leftmargin=*]
   \item The scenario comparison contains four prompts, each run once with greedy decoding, so it illustrates behavior rather than measuring a rate.
@@ -672,7 +672,7 @@ Each participant is subject to an administrative fine of VND 1,000,000 to VND 1,
 % =========================================================================
 % SECTION 5: CONCLUSION
 % =========================================================================
-\section{Conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
 We built a pipeline for criminal liability prediction under the Vietnamese Penal Code: a single-pass Parse Agent that turns raw judgments into Legal English reasoning records, a 3,456-record corpus split by ID into 3,306 training and 150 evaluation records, and a QLoRA fine-tuning recipe that fits an 8~GB consumer GPU. After one epoch of 3,306 updates, the validation loss on held-out records falls from 1.640 to 0.650 (perplexity 5.15 to 1.91), improves on all 150 records, and the model produces complete four-step answers in a few hundred tokens where the base model often does not finish at all.
 
